@@ -19,7 +19,7 @@ const faqs = [
   {
     category: "order",
     q: "অর্ডার করার পর কি বাতিল করা যায়?",
-    a: "হ্যাঁ, অর্ডার শিপ হওয়ার আগে 'আমার অর্ডার' পেজ থেকে বাতিল করতে পারবেন। শিপ হয়ে গেলে বাতিল করা যাবে না, তবে রিটার্ন করতে পারবেন।",
+    a: "অর্ডার বাতিলের জন্য অর্ডারটি শিপ হওয়ার আগে আমাদের সাপোর্ট পেজে অর্ডার ID উল্লেখ করে যোগাযোগ করুন।",
   },
   {
     category: "order",
@@ -29,12 +29,12 @@ const faqs = [
   {
     category: "payment",
     q: "কোন কোন পেমেন্ট মেথড গ্রহণ করা হয়?",
-    a: "ক্যাশ অন ডেলিভারি, বিকাশ, নগদ, রকেট এবং ডেবিট/ক্রেডিট কার্ড গ্রহণ করা হয়।",
+    a: "বর্তমানে ক্যাশ অন ডেলিভারি, বিকাশ ও নগদ গ্রহণ করা হয়। মোবাইল ব্যাংকিং পেমেন্টে চেকআউটে Transaction ID দিতে হবে।",
   },
   {
     category: "payment",
     q: "অনলাইন পেমেন্ট কি নিরাপদ?",
-    a: "হ্যাঁ, আমরা এনক্রিপ্টেড পেমেন্ট গেটওয়ে ব্যবহার করি। আপনার কার্ড বা মোবাইল ব্যাংকিং তথ্য আমরা সংরক্ষণ করি না।",
+    a: "চেকআউটে মোবাইল ব্যাংকিং নম্বর ও Transaction ID দিতে হয়। কার্ড পেমেন্ট বর্তমানে চালু নেই।",
   },
   {
     category: "delivery",
@@ -44,7 +44,7 @@ const faqs = [
   {
     category: "delivery",
     q: "ডেলিভারি চার্জ কত?",
-    a: "ঢাকার ভেতরে ৬০ টাকা এবং ঢাকার বাইরে ১২০ টাকা। নির্দিষ্ট অর্ডার মূল্যের ওপরে ফ্রি ডেলিভারি পাওয়া যায়।",
+    a: "৳২,০০০-এর কম অর্ডারে ডেলিভারি চার্জ ৳৬০। ৳২,০০০ বা তার বেশি অর্ডারে ডেলিভারি ফ্রি।",
   },
   {
     category: "return",
@@ -69,9 +69,9 @@ const faqs = [
 ];
 
 const contacts = [
-  { icon: "📞", title: "ফোন", value: "+880 1XXX-XXXXXX", note: "সকাল ১০টা - রাত ৮টা" },
-  { icon: "✉️", title: "ইমেইল", value: "support@yourshop.com", note: "২৪ ঘণ্টার মধ্যে উত্তর" },
-  { icon: "💬", title: "লাইভ চ্যাট", value: "চ্যাট শুরু করুন", note: "প্রতিদিন সক্রিয়" },
+  { icon: "📞", title: "ফোন", value: "+880 1922773703", href: "tel:+8801922773703", note: "সকাল ১০টা - রাত ৮টা" },
+  { icon: "✉️", title: "ইমেইল", value: "md.shimulstore@gmail.com", href: "mailto:md.shimulstore@gmail.com", note: "২৪ ঘণ্টার মধ্যে উত্তর" },
+  { icon: "💬", title: "WhatsApp", value: "মেসেজ পাঠান", href: "https://wa.me/8801922773703", note: "প্রতিদিন সক্রিয়" },
 ];
 
 function FaqItem({ item, isOpen, onToggle }) {
@@ -225,7 +225,13 @@ export default function HelpPage() {
             >
               <div className="text-4xl mb-3">{c.icon}</div>
               <h3 className="font-semibold text-gray-800">{c.title}</h3>
-              <p className="text-indigo-600 font-medium mt-1">{c.value}</p>
+              {c.href ? (
+                <a href={c.href} className="mt-1 block font-medium text-indigo-600 hover:underline">
+                  {c.value}
+                </a>
+              ) : (
+                <p className="mt-1 font-medium text-indigo-600">{c.value}</p>
+              )}
               <p className="text-sm text-gray-500 mt-1">{c.note}</p>
             </div>
           ))}

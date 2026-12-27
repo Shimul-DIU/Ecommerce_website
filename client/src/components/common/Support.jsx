@@ -7,9 +7,9 @@ const translations = {
     title: "আমরা সাহায্যের জন্য আছি",
     subtitle: "যেকোনো সমস্যায় আমাদের সাথে যোগাযোগ করুন, দ্রুত সমাধান দেব।",
     contact: [
-      { icon: "📞", title: "ফোন", info: "+880 1XXX-XXXXXX", note: "সকাল ১০টা – রাত ৮টা" },
-      { icon: "✉️", title: "ইমেইল", info: "support@yourshop.com", note: "২৪ ঘণ্টার মধ্যে উত্তর" },
-      { icon: "💬", title: "লাইভ চ্যাট", info: "চ্যাট শুরু করুন", note: "দ্রুততম সাপোর্ট" },
+      { icon: "📞", title: "ফোন", info: "+880 1922773703", href: "tel:+8801922773703", note: "সকাল ১০টা – রাত ৮টা" },
+      { icon: "✉️", title: "ইমেইল", info: "md.shimulstore@gmail.com", href: "mailto:md.shimulstore@gmail.com", note: "২৪ ঘণ্টার মধ্যে উত্তর" },
+      { icon: "💬", title: "WhatsApp", info: "মেসেজ পাঠান", href: "https://wa.me/8801922773703", note: "দ্রুততম সাপোর্ট" },
       { icon: "📍", title: "অফিস", info: "ঢাকা, বাংলাদেশ", note: "শনি – বৃহস্পতি" },
     ],
     faqTitle: "সাধারণ প্রশ্ন (FAQ)",
@@ -59,9 +59,9 @@ const translations = {
     title: "We're here to help",
     subtitle: "Contact us for any issue and we'll get it sorted quickly.",
     contact: [
-      { icon: "📞", title: "Phone", info: "+880 1XXX-XXXXXX", note: "10 AM – 8 PM" },
-      { icon: "✉️", title: "Email", info: "support@yourshop.com", note: "Reply within 24 hours" },
-      { icon: "💬", title: "Live Chat", info: "Start a chat", note: "Fastest support" },
+      { icon: "📞", title: "Phone", info: "+880 1922773703", href: "tel:+8801922773703", note: "10 AM – 8 PM" },
+      { icon: "✉️", title: "Email", info: "md.shimulstore@gmail.com", href: "mailto:md.shimulstore@gmail.com", note: "Reply within 24 hours" },
+      { icon: "💬", title: "WhatsApp", info: "Send a message", href: "https://wa.me/8801922773703", note: "Fastest support" },
       { icon: "📍", title: "Office", info: "Dhaka, Bangladesh", note: "Sat – Thu" },
     ],
     faqTitle: "Frequently Asked Questions",
@@ -195,7 +195,13 @@ export default function Support() {
           >
             <div className="text-3xl">{c.icon}</div>
             <h3 className="mt-2 font-semibold text-gray-800">{c.title}</h3>
-            <p className="mt-1 text-sm font-medium text-indigo-600">{c.info}</p>
+            {c.href ? (
+              <a href={c.href} className="mt-1 block text-sm font-medium text-indigo-600 hover:underline">
+                {c.info}
+              </a>
+            ) : (
+              <p className="mt-1 text-sm font-medium text-indigo-600">{c.info}</p>
+            )}
             <p className="mt-1 text-xs text-gray-500">{c.note}</p>
           </div>
         ))}

@@ -20,6 +20,7 @@ import Home from './../pages/client/Home';
 import Categories from "../pages/client/Categories.jsx";
 import Products from './../pages/client/Products';
 import Customers from './../pages/admin/Customers';
+import Reviews from "../pages/admin/Reviews.jsx";
 import Card from './../components/common/Card';
 import Checkout from "../pages/client/Checkout.jsx";
 import MyOrders from "../components/common/MyOrder.jsx";
@@ -41,6 +42,9 @@ import Fishing from "../pages/client/Fishing.jsx";
 import About from "../pages/client/About.jsx";
 import Support from "../components/common/Support.jsx";
 import HelpPage from "../components/common/Help.jsx";
+import ProductDetails from "../pages/client/ProductDetails.jsx";
+import Coupons from "../pages/admin/Coupons.jsx";
+import Banners from "../pages/admin/Banners.jsx";
 
 const Router = createBrowserRouter([
   {
@@ -50,6 +54,7 @@ const Router = createBrowserRouter([
       { index: true, Component: Home },
       { path: "categories", Component: Categories },
       { path: "products", Component: Products },
+      { path: "product/:productId", Component: ProductDetails },
       { path: "men", Component: Men },
       { path: "women", Component:Women },
       { path: "fishing", Component: Fishing },
@@ -62,7 +67,11 @@ const Router = createBrowserRouter([
       { path: "login", Component: Login },
       { path: "register", Component: Register },
       { path: "checkout", Component: Checkout },
-      { path: "orders", Component: MyOrders },
+      {
+        path: "orders",
+        Component: UserProtectedRoute,
+        children: [{ index: true, Component: MyOrders }],
+      },
       { path: "order-success", Component: OrderSuccess },
       { path: "reset-password/:token", Component: ResetPassword },
       {
@@ -112,7 +121,11 @@ const Router = createBrowserRouter([
           // other admin pages
           { path: "orders", Component: Orders },
           { path: "customers", Component: Customers },
+          { path: "reviews", Component: Reviews },
+          { path: "coupons", Component: Coupons },
+          { path: "banners", Component: Banners },
           { path: "setting", Component: Setting },
+          { path: "settings", Component: Setting },
         ],
       },
     ],

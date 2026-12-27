@@ -4,7 +4,7 @@ const reviewSchema = new mongoose.Schema(
   {
     product: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
+      ref: "Product",
       required: true,
     },
 

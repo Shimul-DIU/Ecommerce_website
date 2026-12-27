@@ -13,6 +13,7 @@ export const sendSupportMessage = async (req, res) => {
     const {
       name,
       email,
+      phone = "",
       message,
       orderId = "",
       category = "other",
@@ -43,6 +44,7 @@ export const sendSupportMessage = async (req, res) => {
 
     const safeName = escapeHtml(name.trim());
     const safeEmail = escapeHtml(email.trim());
+    const safePhone = escapeHtml(phone || "Not provided");
     const safeMessage = escapeHtml(message.trim()).replaceAll("\n", "<br>");
     const safeOrderId = escapeHtml(orderId || "Not provided");
     const safeCategory = escapeHtml(category);
@@ -53,12 +55,13 @@ export const sendSupportMessage = async (req, res) => {
       from: "Ecommerce Support <onboarding@resend.dev>",
       to: recipient,
       replyTo: email.trim(),
-      subject: `Support message from ${name.trim()} - ${category}`,
+      subject: "New support message",
       html: `
         <div style="font-family:Arial,sans-serif;max-width:680px;margin:auto;color:#1f2937">
           <h2 style="color:#4f46e5">New support message</h2>
           <p><strong>Name:</strong> ${safeName}</p>
           <p><strong>Email:</strong> ${safeEmail}</p>
+          <p><strong>Phone:</strong> ${safePhone}</p>
           <p><strong>Order ID:</strong> ${safeOrderId}</p>
           <p><strong>Category:</strong> ${safeCategory}</p>
           <p><strong>Source:</strong> ${safeSource}</p>

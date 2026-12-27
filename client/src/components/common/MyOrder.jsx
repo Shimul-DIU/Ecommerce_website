@@ -1,12 +1,10 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import axiosInstance from "../../utils/axiosInstance";
 import { useTranslation } from "../../utils/translations";
 import formatOrderDate from "../../utils/formatOrderDate";
 import getOrderItems from "../../utils/getOrderItems";
 
-// TODO: adjust this to match your actual backend route
-// e.g. `${import.meta.env.VITE_API_URL}/orders?email=${user.email}`
-const ORDERS_API_URL = "/api/orders";
+const ORDERS_API_URL = "/api/orders/order-details";
 
 const statusStyles = {
   pending: "bg-yellow-50 text-yellow-700",
@@ -16,7 +14,7 @@ const statusStyles = {
   cancelled: "bg-red-50 text-red-700",
 };
 
-const MyOrders = ({ userEmail }) => {
+const MyOrders = () => {
   const { t } = useTranslation();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -24,30 +22,34 @@ const MyOrders = ({ userEmail }) => {
   const [expandedId, setExpandedId] = useState(null);
 
   useEffect(() => {
-    if (!userEmail) return;
+    const controller = new AbortController();
+    let active = true;
 
     const fetchOrders = async () => {
       try {
         setLoading(true);
         setError(null);
-        const res = await axios.get(ORDERS_API_URL, {
-          params: { email: userEmail },
+        const res = await axiosInstance.get(ORDERS_API_URL, {
+          signal: controller.signal,
         });
-        // Newest orders first
-        const sorted = [...res.data].sort(
-          (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
-        );
-        setOrders(sorted);
+        if (active) setOrders(res.data.orders || []);
       } catch (err) {
-        console.error("Failed to fetch orders:", err);
-        setError("Could not load your orders. Please try again.");
+        if (active && !controller.signal.aborted) {
+          console.error("Failed to fetch orders:", err);
+          setError("Could not load your orders. Please try again.");
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
 
     fetchOrders();
-  }, [userEmail]);
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, []);
 
   const toggleExpand = (id) => {
     setExpandedId((prev) => (prev === id ? null : id));
@@ -131,7 +133,7 @@ const MyOrders = ({ userEmail }) => {
                 </span>
 
                 <p className="text-sm font-semibold text-gray-800">
-                  ${Number(order.total).toFixed(2)}
+                  ৳{Number(order.total).toLocaleString()}
                 </p>
               </button>
 
@@ -162,7 +164,7 @@ const MyOrders = ({ userEmail }) => {
                           </div>
                         </div>
                         <p className="text-gray-700 font-medium">
-                          ${Number(item.price * item.quantity).toFixed(2)}
+                          ৳{Number(item.price * item.quantity).toLocaleString()}
                         </p>
                       </li>
                     ))}

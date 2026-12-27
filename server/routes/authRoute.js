@@ -19,7 +19,7 @@ authRouter.post('/user/register', createUser);
 authRouter.post('/user/login', limiter, loginUser);
 authRouter.post('/user/refresh', refreshAccessToken);
 authRouter.post('/user/logout', logout);
-authRouter.post("/user/forgot-password", forgotPassword);
+authRouter.post("/user/forgot-password", limiter, forgotPassword);
 authRouter.post(
   "/user/reset-password/:token",
   resetPassword
@@ -37,10 +37,10 @@ authRouter.post('/user/social-login',SocialLogin)
 
 
 // ====adminRoute================
-authRouter.post('/admin/login', loginAdmin);
+authRouter.post('/admin/login', limiter, loginAdmin);
 authRouter.post('/admin/refresh', refreshAdminAccessToken);
 authRouter.post('/admin/logout', logoutAdmin);
-authRouter.post('/admin/forgot-password',ForgotPassword)
+authRouter.post('/admin/forgot-password', limiter, ForgotPassword)
 authRouter.post("/admin/reset-password", ResetPassword);
 
 export default authRouter;

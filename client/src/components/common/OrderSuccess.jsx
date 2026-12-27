@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, Package, Home, Receipt,  Check } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { CheckCircle2, Package, Home, Receipt, Copy, Check } from "lucide-react";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useTranslation } from "../../utils/translations";
 import formatOrderDate from "../../utils/formatOrderDate";
 import getOrderItems from "../../utils/getOrderItems";
@@ -9,14 +9,32 @@ export default function OrderSuccess() {
   const { t } = useTranslation();
   const location = useLocation();
   const [visible, setVisible] = useState(false);
-  const order = location.state.order;
-  const orderItems = getOrderItems(order);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState("");
+  const order = location.state?.order;
+
   useEffect(() => {
-    const t = setTimeout(() => setVisible(true), 50);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setVisible(true), 50);
+    return () => clearTimeout(timer);
   }, []);
 
+  if (!order) {
+    return <Navigate to="/userDashboard/user-orders" replace />;
+  }
+
+  const orderItems = getOrderItems(order);
   const subtotal = order.subtotal;
+
+  const copyOrderId = async () => {
+    try {
+      await navigator.clipboard.writeText(String(order._id));
+      setCopied(true);
+      setCopyError("");
+    } catch (error) {
+      console.error("Could not copy order ID:", error);
+      setCopyError(t("Could not copy order ID."));
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
@@ -46,15 +64,21 @@ export default function OrderSuccess() {
               </p>
             </div>
             <button
-
+              type="button"
+              onClick={copyOrderId}
               className="p-2 rounded-md hover:bg-slate-200 transition-colors"
               aria-label={t("Copy order ID")}
             >
-
+              {copied ? (
                 <Check className="w-4 h-4 text-emerald-600" />
-
+              ) : (
+                <Copy className="w-4 h-4 text-slate-500" />
+              )}
             </button>
           </div>
+          {copyError && (
+            <p role="alert" className="text-xs text-rose-600">{copyError}</p>
+          )}
 
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
@@ -117,13 +141,13 @@ export default function OrderSuccess() {
               <Receipt className="w-4 h-4" />
               {t("View Order Details")}
             </Link>
-            <button
-
+            <Link
+              to="/products"
               className="w-full flex items-center justify-center gap-2 bg-white text-slate-700 text-sm font-medium py-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 transition-colors"
             >
               <Home className="w-4 h-4" />
               {t("Continue Shopping")}
-            </button>
+            </Link>
           </div>
         </div>
       </div>

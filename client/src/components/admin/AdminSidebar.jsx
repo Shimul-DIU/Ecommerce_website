@@ -2,17 +2,15 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faHouse,
   faBox,
-  faList,
   faCartShopping,
   faUsers,
-  faPercent,
-  faImage,
   faComment,
-  faChartLine,
   faGear,
   faXmark,
   faStore,
   faArrowUpRightFromSquare,
+  faTicket,
+  faImages,
 } from "@fortawesome/free-solid-svg-icons";
 import { NavLink, Link } from "react-router-dom";
 
@@ -26,25 +24,16 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }) {
       title: "Store",
       items: [
         { name: "Products", icon: faBox, path: "/admin/products" },
-        { name: "Categories", icon: faList, path: "/admin/categories" },
         { name: "Orders", icon: faCartShopping, path: "/admin/orders" },
         { name: "Customers", icon: faUsers, path: "/admin/customers" },
-      ],
-    },
-    {
-      title: "Marketing",
-      items: [
-        { name: "Coupons", icon: faPercent, path: "/admin/coupons" },
-        { name: "Banner", icon: faImage, path: "/admin/banner" },
         { name: "Reviews", icon: faComment, path: "/admin/reviews" },
+        { name: "Coupons", icon: faTicket, path: "/admin/coupons" },
+        { name: "Banners", icon: faImages, path: "/admin/banners" },
       ],
     },
     {
       title: "System",
-      items: [
-        { name: "Analytics", icon: faChartLine, path: "/admin/analytics" },
-        { name: "Settings", icon: faGear, path: "/admin/settings" },
-      ],
+      items: [{ name: "Settings", icon: faGear, path: "/admin/settings" }],
     },
   ];
 

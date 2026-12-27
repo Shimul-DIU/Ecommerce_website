@@ -161,6 +161,12 @@ const loginUser = async (req, res) => {
       });
     }
 
+    if (user.isBlocked) {
+      return res.status(403).json({
+        message: "This account has been blocked. Please contact support.",
+      });
+    }
+
     if (!user.password) {
       return res.status(400).json({
         message: "Password not match",
@@ -277,9 +283,10 @@ const refreshAccessToken = async (req, res) => {
 
     const user = await Users.findById(decoded.id);
 
-    if (!user) {
+    if (!user || user.isBlocked) {
+      res.clearCookie("refreshToken", getRefreshCookieOptions(req));
       return res.status(401).json({
-        message: "User not found",
+        message: "User not found or account is blocked",
       });
     }
 
@@ -516,6 +523,12 @@ const SocialLogin = async (req, res) => {
 
       await user.save();
     } else {
+      if (user.isBlocked) {
+        return res.status(403).json({
+          message: "This account has been blocked. Please contact support.",
+        });
+      }
+
       // keep existing user; update firebaseId/provider if missing
       if (!user.firebaseId) user.firebaseId = firebaseId;
       if (!user.avatar && photoURL) user.avatar = photoURL;

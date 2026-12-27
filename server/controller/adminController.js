@@ -46,6 +46,12 @@ export const loginAdmin = async (req, res) => {
             });
         }
 
+        if (!existingAdmin.isActive) {
+            return res.status(403).json({
+                message: "This admin account is inactive.",
+            });
+        }
+
         const isMatch = await bcrypt.compare(password, existingAdmin.password);
 
         if (!isMatch) {
@@ -103,9 +109,9 @@ export const refreshAdminAccessToken = async (req, res) => {
         }
 
         const admin = await Admin.findById(decoded.id);
-        if (!admin) {
+        if (!admin || !admin.isActive) {
             res.clearCookie("adminRefreshToken", getAdminRefreshCookieOptions(req));
-            return res.status(401).json({ message: "Admin not found" });
+            return res.status(401).json({ message: "Admin not found or inactive" });
         }
 
         return res.status(200).json({
@@ -176,6 +182,11 @@ export const ResetPassword = async (req, res) => {
         if (!token || !password) {
             return res.status(400).json({
                 message: "All fields are required"
+            });
+        }
+        if (password.length < 6) {
+            return res.status(400).json({
+                message: "Password must be at least 6 characters long.",
             });
         }
 

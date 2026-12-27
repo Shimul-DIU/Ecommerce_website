@@ -91,8 +91,14 @@ export const CountProvider = ({ children }) => {
     setCart((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
   };
 
+  const removeFromCart = (id) => {
+    setCart((prev) => prev.filter((itemId) => String(itemId) !== String(id)));
+  };
+
   return (
-    <CountContext.Provider value={{ wishlist, cart, toggleWishlist, toggleCart }}>
+    <CountContext.Provider
+      value={{ wishlist, cart, toggleWishlist, toggleCart, removeFromCart }}
+    >
       {children}
     </CountContext.Provider>
   );

@@ -31,6 +31,7 @@ import {
 import { faStar as faStarOutline } from "@fortawesome/free-regular-svg-icons";
 import axiosInstance from "../../utils/axiosInstance";
 import { AuthContext } from "../../context/AuthContext";
+import { CountContext } from "../../context/CountContext";
 import { useTranslation } from "../../utils/translations";
 import getProductPricing from "../../utils/getProductPricing";
 
@@ -105,6 +106,7 @@ const Checkout = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
   const { accessToken } = useContext(AuthContext);
+  const { removeFromCart } = useContext(CountContext);
 
   const [items, setItems] = useState(() => buildInitialItems(state));
 
@@ -121,6 +123,10 @@ const Checkout = () => {
   const [serverMessage, setServerMessage] = useState("");
   const [serverMessageType, setServerMessageType] = useState("");
   const [loading, setLoading] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponError, setCouponError] = useState("");
+  const [couponLoading, setCouponLoading] = useState(false);
 
   // ===== Review state =====
   const [selectedReviewId, setSelectedReviewId] = useState(null);
@@ -184,7 +190,18 @@ const Checkout = () => {
       originalTotal > 0 ? Math.round((discount / originalTotal) * 100) : 0;
     const shipping =
       subtotal === 0 || subtotal >= FREE_SHIPPING_MIN ? 0 : SHIPPING_FEE;
-    const total = subtotal + shipping;
+    const discountAmount =
+      appliedCoupon && subtotal >= appliedCoupon.minOrderAmount
+        ? Math.min(
+            subtotal,
+            Math.round(
+              (appliedCoupon.discountType === "percentage"
+                ? (subtotal * appliedCoupon.discountValue) / 100
+                : appliedCoupon.discountValue) * 100
+            ) / 100
+          )
+        : 0;
+    const total = subtotal - discountAmount + shipping;
     return {
       totalQty,
       originalTotal,
@@ -192,9 +209,10 @@ const Checkout = () => {
       discount,
       discountPercent,
       shipping,
+      couponDiscount: discountAmount,
       total,
     };
-  }, [items]);
+  }, [items, appliedCoupon]);
 
   // ফ্রি শিপিং প্রোগ্রেস
   const freeShipProgress = Math.min(
@@ -224,6 +242,33 @@ const Checkout = () => {
 
   const removeItem = (id) => {
     setItems((prev) => prev.filter((i) => i._id !== id));
+  };
+
+  const applyCoupon = async () => {
+    const code = couponCode.trim().toUpperCase();
+    if (!code) {
+      setCouponError("Enter a coupon code.");
+      setAppliedCoupon(null);
+      return;
+    }
+
+    setCouponLoading(true);
+    setCouponError("");
+    try {
+      const response = await axiosInstance.post("/api/coupons/validate", {
+        code,
+        subtotal: summary.subtotal,
+      });
+      setAppliedCoupon(response.data.coupon);
+      setCouponCode(response.data.coupon.code);
+    } catch (applyError) {
+      setAppliedCoupon(null);
+      setCouponError(
+        applyError.response?.data?.message || "Could not validate this coupon."
+      );
+    } finally {
+      setCouponLoading(false);
+    }
   };
 
   const changeHandler = (e) => {
@@ -377,6 +422,7 @@ const Checkout = () => {
         subtotal: summary.subtotal,
         deliveryCharge: summary.shipping,
         total: summary.total,
+        couponCode: appliedCoupon?.code || null,
         customer: {
           name: formdata.name.trim(),
           phone: formdata.phone.trim(),
@@ -392,6 +438,7 @@ const Checkout = () => {
       const response = await axiosInstance.post("/api/orders", payload, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
+      items.forEach((item) => removeFromCart(item._id));
 
       setServerMessage("Order placed successfully!");
       setServerMessageType("success");
@@ -778,6 +825,68 @@ const Checkout = () => {
                 </div>
               </div>
 
+              <div className="mb-4 rounded-2xl border border-white/10 bg-white/5 p-3">
+                <label
+                  htmlFor="checkout-coupon"
+                  className="mb-2 block text-xs font-semibold text-[#FAF6EF]/80"
+                >
+                  Coupon code
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="checkout-coupon"
+                    value={couponCode}
+                    onChange={(event) => {
+                      setCouponCode(event.target.value);
+                      setAppliedCoupon(null);
+                      setCouponError("");
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        applyCoupon();
+                      }
+                    }}
+                    placeholder="Enter code"
+                    className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/20 px-3 py-2 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#B08946]"
+                    aria-describedby="coupon-feedback"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (appliedCoupon) {
+                        setAppliedCoupon(null);
+                        setCouponCode("");
+                        setCouponError("");
+                      } else {
+                        applyCoupon();
+                      }
+                    }}
+                    disabled={couponLoading || (!appliedCoupon && !couponCode.trim())}
+                    className="rounded-lg bg-[#B08946] px-3 py-2 text-xs font-bold text-[#16241F] disabled:opacity-50"
+                  >
+                    {couponLoading ? "Checking..." : appliedCoupon ? "Remove" : "Apply"}
+                  </button>
+                </div>
+                <p
+                  id="coupon-feedback"
+                  role={couponError ? "alert" : "status"}
+                  className={`mt-2 text-xs ${
+                    couponError ? "text-red-300" : "text-green-300"
+                  }`}
+                >
+                  {couponError ||
+                    (appliedCoupon
+                      ? summary.couponDiscount > 0
+                        ? `${appliedCoupon.code} applied`
+                        : `Add ৳${Math.max(
+                            appliedCoupon.minOrderAmount - summary.subtotal,
+                            0
+                          ).toLocaleString()} to meet this coupon's minimum order.`
+                      : "")}
+                </p>
+              </div>
+
               <div className="space-y-2.5 text-sm sm:text-base">
                 {summary.discount > 0 && (
                   <>
@@ -809,6 +918,16 @@ const Checkout = () => {
                     ৳{summary.subtotal.toLocaleString()}
                   </span>
                 </div>
+                {summary.couponDiscount > 0 && (
+                  <div className="flex justify-between rounded-xl border border-green-400/25 bg-green-400/10 px-3 py-2 text-green-300">
+                    <span className="font-medium">
+                      Coupon ({appliedCoupon.code})
+                    </span>
+                    <span className="font-bold">
+                      -৳{summary.couponDiscount.toLocaleString()}
+                    </span>
+                  </div>
+                )}
                 <div className="flex justify-between text-[#FAF6EF]/70">
                   <span>{t("Delivery Charge")}</span>
                   <span

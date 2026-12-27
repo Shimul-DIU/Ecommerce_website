@@ -1,4 +1,6 @@
 import Users from "../model/userModel.js";
+import mongoose from "mongoose";
+import Order from "../model/order/order.js";
 
 export const getProfile = async (req, res) => {
   try {
@@ -191,5 +193,94 @@ export const deleteAddress = async (req, res) => {
   } catch (error) {
     console.error("Address Delete Error:", error);
     return res.status(500).json({ message: "Failed to delete address" });
+  }
+};
+
+export const getAdminCustomers = async (_req, res) => {
+  try {
+    const [users, orderStats] = await Promise.all([
+      Users.find({ role: "user" })
+        .select("fullname email phone addresses isBlocked createdAt")
+        .sort({ createdAt: -1 })
+        .lean(),
+      Order.aggregate([
+        { $match: { user: { $ne: null } } },
+        {
+          $group: {
+            _id: "$user",
+            orders: { $sum: 1 },
+            totalSpent: {
+              $sum: {
+                $cond: [{ $eq: ["$status", "cancelled"] }, 0, "$total"],
+              },
+            },
+          },
+        },
+      ]),
+    ]);
+    const statsByUserId = new Map(
+      orderStats.map((stats) => [String(stats._id), stats])
+    );
+
+    return res.status(200).json({
+      success: true,
+      data: users.map((user) => {
+        const stats = statsByUserId.get(String(user._id));
+        const defaultAddress =
+          user.addresses.find((address) => address.isDefault) ||
+          user.addresses[0];
+        return {
+          id: user._id,
+          name: user.fullname,
+          email: user.email,
+          phone: user.phone || defaultAddress?.phone || "",
+          city: defaultAddress?.city || "",
+          orders: stats?.orders || 0,
+          totalSpent: stats?.totalSpent || 0,
+          isBlocked: user.isBlocked,
+          joined: user.createdAt,
+        };
+      }),
+    });
+  } catch (error) {
+    console.error("Failed to fetch admin customers:", error);
+    return res.status(500).json({ message: "Failed to fetch customers." });
+  }
+};
+
+export const updateCustomerBlockStatus = async (req, res) => {
+  try {
+    const { customerId } = req.params;
+    const { isBlocked } = req.body || {};
+
+    if (!mongoose.isValidObjectId(customerId)) {
+      return res.status(400).json({ message: "Invalid customer ID." });
+    }
+    if (typeof isBlocked !== "boolean") {
+      return res.status(400).json({ message: "A valid blocked status is required." });
+    }
+
+    const user = await Users.findOneAndUpdate(
+      { _id: customerId, role: "user" },
+      { $set: { isBlocked } },
+      { new: true, runValidators: true }
+    ).select("fullname email isBlocked");
+
+    if (!user) {
+      return res.status(404).json({ message: "Customer not found." });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        id: user._id,
+        name: user.fullname,
+        email: user.email,
+        isBlocked: user.isBlocked,
+      },
+    });
+  } catch (error) {
+    console.error("Failed to update customer status:", error);
+    return res.status(500).json({ message: "Failed to update customer status." });
   }
 };

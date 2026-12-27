@@ -16,18 +16,34 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { Link } from "react-router-dom";
 import { useTranslation } from "../../../utils/translations";
+import axiosInstance from "../../../utils/axiosInstance";
 
 export default function Footer() {
   const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [subscriptionError, setSubscriptionError] = useState("");
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
-    if (!email) return;
-    setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 3000);
-    setEmail("");
+    if (submitting) return;
+
+    setSubmitting(true);
+    setSubmitted(false);
+    setSubscriptionError("");
+    try {
+      await axiosInstance.post("/api/newsletter", { email });
+      setSubmitted(true);
+      setEmail("");
+    } catch (error) {
+      console.error("Newsletter subscription failed:", error);
+      setSubscriptionError(
+        error.response?.data?.message || "Could not subscribe. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
   const socialIcons = [
     {
@@ -63,10 +79,10 @@ export default function Footer() {
       title: "Customer Care",
       links: [
         { label: "Track Order", to: "/userDashboard/user-orders" },
-        { label: "Shipping Info", to: "/contact#faq-shipping" },
-        { label: "Returns & Exchanges", to: "/contact#faq-returns" },
-        { label: "Size Guide", to: "/contact#contact-form" },
-        { label: "FAQs", to: "/contact#faq" },
+        { label: "Shipping Info", to: "/help" },
+        { label: "Returns & Exchanges", to: "/support" },
+        { label: "Contact Support", to: "/support" },
+        { label: "FAQs", to: "/help" },
       ],
     },
     {
@@ -125,6 +141,7 @@ export default function Footer() {
             <div className="flex gap-2">
               <input
                 type="email"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t("Enter your email")}
@@ -132,6 +149,8 @@ export default function Footer() {
               />
               <button
                 type="submit"
+                disabled={submitting}
+                aria-label={t("Subscribe")}
                 className="shrink-0 rounded-md bg-amber-400 hover:bg-amber-300 transition-colors px-3 py-2 text-slate-900 font-semibold flex items-center gap-1 text-sm"
               >
                 <FontAwesomeIcon icon={faPaperPlane} className="w-4 h-4" />
@@ -139,7 +158,12 @@ export default function Footer() {
             </div>
             {submitted && (
               <p className="mt-2 text-xs text-amber-400">
-                {t("Thanks! Please check your inbox to confirm.")}
+                {t("You are subscribed to store updates.")}
+              </p>
+            )}
+            {subscriptionError && (
+              <p role="alert" className="mt-2 text-xs text-red-400">
+                {t(subscriptionError)}
               </p>
             )}
           </form>

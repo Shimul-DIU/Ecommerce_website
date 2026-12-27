@@ -50,45 +50,65 @@ const AdminProducts = () => {
   const [products, setProducts] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [deletingId, setDeletingId] = useState(null);
+  const [categoryFilter, setCategoryFilter] = useState("All");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [loading, setLoading] = useState(true);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get("search") || "";
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchProducts = async () => {
       try {
-        const response = await axiosInstance.get("/api/products");
-        setProducts(response.data.data);
+        const response = await axiosInstance.get("/api/admin/products", {
+          signal: controller.signal,
+        });
+        const data = response.data?.data;
+        if (!Array.isArray(data)) {
+          throw new Error("Product list could not be loaded.");
+        }
+        setProducts(data);
       } catch (error) {
-        setMessage(error.response?.data?.message || "Failed to load products");
+        if (!controller.signal.aborted) {
+          setMessage(
+            error.response?.data?.message ||
+              error.message ||
+              "Failed to load products"
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
     fetchProducts();
+    return () => controller.abort();
   }, []);
 
   // ================= SEARCH FILTER =================
+  const categories = [...new Set(products.map((item) => item.category).filter(Boolean))];
   const filteredProducts = products.filter((item) => {
     const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return (
+    const matchesSearch =
+      !q ||
       item.name?.toLowerCase().includes(q) ||
       item.category?.toLowerCase().includes(q) ||
       item.subcategoryCategory?.toLowerCase().includes(q) ||
-      item.subCategory?.toLowerCase().includes(q)
+      item.subCategory?.toLowerCase().includes(q);
+    return (
+      matchesSearch &&
+      (categoryFilter === "All" || item.category === categoryFilter) &&
+      (statusFilter === "All" || item.status === statusFilter)
     );
   });
-
-  // সার্চ বদলালে প্রথম পেজে ফিরে যাবে
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [search]);
 
   // ================= PAGINATION =================
   const totalPages = Math.max(
     1,
     Math.ceil(filteredProducts.length / ITEMS_PER_PAGE)
   );
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const displayPage = Math.min(currentPage, totalPages);
+  const startIndex = (displayPage - 1) * ITEMS_PER_PAGE;
   const paginatedProducts = filteredProducts.slice(
     startIndex,
     startIndex + ITEMS_PER_PAGE
@@ -98,11 +118,6 @@ const AdminProducts = () => {
     startIndex + ITEMS_PER_PAGE,
     filteredProducts.length
   );
-
-  // প্রোডাক্ট কমে গেলে পেজ নম্বর যেন সীমার বাইরে না যায়
-  useEffect(() => {
-    if (currentPage > totalPages) setCurrentPage(totalPages);
-  }, [currentPage, totalPages]);
 
   const goToPage = (page) => {
     if (page < 1 || page > totalPages) return;
@@ -173,6 +188,7 @@ const AdminProducts = () => {
               value={search}
               onChange={(e) => {
                 const value = e.target.value;
+                setCurrentPage(1);
                 setSearchParams(value ? { search: value } : {}, {
                   replace: true,
                 });
@@ -181,17 +197,33 @@ const AdminProducts = () => {
             />
           </div>
 
-          <select className={filterClass}>
-            <option>All Categories</option>
-            <option>Shoes</option>
-            <option>Men Fashion</option>
-            <option>Electronics</option>
+          <select
+            value={categoryFilter}
+            onChange={(event) => {
+              setCurrentPage(1);
+              setCategoryFilter(event.target.value);
+            }}
+            className={filterClass}
+          >
+            <option value="All">All Categories</option>
+            {categories.map((category) => (
+              <option key={category} value={category}>
+                {category}
+              </option>
+            ))}
           </select>
 
-          <select className={filterClass}>
-            <option>All Status</option>
-            <option>Active</option>
-            <option>Inactive</option>
+          <select
+            value={statusFilter}
+            onChange={(event) => {
+              setCurrentPage(1);
+              setStatusFilter(event.target.value);
+            }}
+            className={filterClass}
+          >
+            <option value="All">All Status</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
           </select>
         </div>
       </div>
@@ -206,7 +238,7 @@ const AdminProducts = () => {
             <p className="text-xs text-[#16241F]/50">
               {search
                 ? `"${search}" এর জন্য ${filteredProducts.length}টি ফলাফল`
-                : `${products.length} products in your store`}
+                : `${filteredProducts.length} products in your store`}
             </p>
           </div>
         </div>
@@ -226,7 +258,13 @@ const AdminProducts = () => {
             </thead>
 
             <tbody>
-              {paginatedProducts.map((item) => {
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="px-5 py-10 text-center text-sm text-slate-500">
+                    Loading products...
+                  </td>
+                </tr>
+              ) : paginatedProducts.map((item) => {
                 const status =
                   STATUS_STYLES[item.status] || STATUS_STYLES.Inactive;
                 const { originalPrice, discountPercent } =
@@ -307,7 +345,7 @@ const AdminProducts = () => {
           </table>
 
           {/* Empty state */}
-          {filteredProducts.length === 0 && !message && (
+          {!loading && filteredProducts.length === 0 && !message && (
             <div className="flex flex-col items-center justify-center gap-2 py-12 text-[#16241F]/40">
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#16241F] text-[#B08946] shadow-md">
                 <FontAwesomeIcon icon={faBoxOpen} className="text-xl" />
@@ -345,15 +383,15 @@ const AdminProducts = () => {
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => goToPage(currentPage - 1)}
-                disabled={currentPage === 1}
+                onClick={() => goToPage(displayPage - 1)}
+                disabled={displayPage === 1}
                 className="flex items-center gap-1.5 rounded-full border border-[#E4DDCE] px-4 py-1.5 text-sm font-semibold text-[#16241F] transition-colors hover:border-[#B08946] hover:text-[#B08946] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#E4DDCE] disabled:hover:text-[#16241F]"
               >
                 <FontAwesomeIcon icon={faChevronLeft} className="text-[10px]" />
                 Previous
               </button>
 
-              {getPageNumbers(currentPage, totalPages).map((page, idx) =>
+              {getPageNumbers(displayPage, totalPages).map((page, idx) =>
                 page === "..." ? (
                   <span
                     key={`dots-${idx}`}
@@ -367,7 +405,7 @@ const AdminProducts = () => {
                     type="button"
                     onClick={() => goToPage(page)}
                     className={`h-9 min-w-9 rounded-full px-3 text-sm font-bold transition-colors ${
-                      page === currentPage
+                      page === displayPage
                         ? "bg-[#B08946] text-[#16241F]"
                         : "border border-[#E4DDCE] text-[#16241F] hover:border-[#B08946] hover:text-[#B08946]"
                     }`}
@@ -379,8 +417,8 @@ const AdminProducts = () => {
 
               <button
                 type="button"
-                onClick={() => goToPage(currentPage + 1)}
-                disabled={currentPage === totalPages}
+                onClick={() => goToPage(displayPage + 1)}
+                disabled={displayPage === totalPages}
                 className="flex items-center gap-1.5 rounded-full border border-[#E4DDCE] px-4 py-1.5 text-sm font-semibold text-[#16241F] transition-colors hover:border-[#B08946] hover:text-[#B08946] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[#E4DDCE] disabled:hover:text-[#16241F]"
               >
                 Next

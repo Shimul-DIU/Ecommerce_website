@@ -5,6 +5,7 @@ import { ResetPassword, ForgotPassword, loginAdmin } from '../controller/adminCo
 import {
   deleteProduct,
   getAdminProduct,
+  getAdminProducts,
   productController,
   updateProduct,
 } from '../controller/productController.js';
@@ -13,7 +14,24 @@ import {
   updateOrderStatus,
 } from '../controller/orderController.js';
 import { getAdminDashboardSummary } from '../controller/dashboardController.js';
-import { upload } from '../middleware/upload.js';
+import {
+  getAdminCustomers,
+  updateCustomerBlockStatus,
+} from '../controller/userController.js';
+import { deleteReview, getAdminReviews } from '../controller/reviewController.js';
+import { bannerUpload, upload } from '../middleware/upload.js';
+import {
+  createCoupon,
+  deleteCoupon,
+  getAdminCoupons,
+  updateCoupon,
+} from '../controller/couponController.js';
+import {
+  createBanner,
+  deleteBanner,
+  getAdminBanners,
+  updateBanner,
+} from '../controller/bannerController.js';
 
 const adminRouter = express.Router();
 const adminAuth = passport.authenticate('admin-jwt', { session: false });
@@ -27,6 +45,18 @@ const uploadProductImage = (req, res, next) => {
       });
     }
 
+    next();
+  });
+};
+
+const uploadBannerImage = (req, res, next) => {
+  bannerUpload.single("image")(req, res, (error) => {
+    if (error) {
+      return res.status(400).json({
+        success: false,
+        message: error.message || "Banner image upload failed.",
+      });
+    }
     next();
   });
 };
@@ -65,8 +95,25 @@ adminRouter.patch(
   passport.authenticate('admin-jwt', { session: false }),
   updateOrderStatus
 );
+adminRouter.get('/customers', adminAuth, getAdminCustomers);
+adminRouter.patch(
+  '/customers/:customerId/status',
+  adminAuth,
+  updateCustomerBlockStatus
+);
+adminRouter.get('/reviews', adminAuth, getAdminReviews);
+adminRouter.delete('/reviews/:reviewId', adminAuth, deleteReview);
+adminRouter.get('/coupons', adminAuth, getAdminCoupons);
+adminRouter.post('/coupons', adminAuth, createCoupon);
+adminRouter.patch('/coupons/:couponId', adminAuth, updateCoupon);
+adminRouter.delete('/coupons/:couponId', adminAuth, deleteCoupon);
+adminRouter.get('/banners', adminAuth, getAdminBanners);
+adminRouter.post('/banners', adminAuth, uploadBannerImage, createBanner);
+adminRouter.patch('/banners/:bannerId', adminAuth, uploadBannerImage, updateBanner);
+adminRouter.delete('/banners/:bannerId', adminAuth, deleteBanner);
 
 adminRouter.get('/products/:productId', adminAuth, getAdminProduct);
+adminRouter.get('/products', adminAuth, getAdminProducts);
 adminRouter.patch(
   '/products/:productId',
   adminAuth,

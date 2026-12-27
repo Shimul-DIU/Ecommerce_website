@@ -3,7 +3,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBars,
   faSearch,
-  faBell,
   faGear,
   faUser,
   faChevronDown,
@@ -17,14 +16,11 @@ import { useAuth } from "../../context/AuthContext";
 const PAGE_TITLES = {
   "/admin": "Dashboard",
   "/admin/products": "Products",
-  "/admin/categories": "Categories",
   "/admin/orders": "Orders",
   "/admin/customers": "Customers",
-  "/admin/coupons": "Coupons",
-  "/admin/banner": "Banner",
   "/admin/reviews": "Reviews",
-  "/admin/analytics": "Analytics",
   "/admin/settings": "Settings",
+  "/admin/setting": "Settings",
 };
 
 const iconBtn =
@@ -33,7 +29,7 @@ const iconBtn =
 export default function AdminNavbar({ toggleSidebar }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { logoutAdmin } = useAuth();
+  const { admin, logoutAdmin } = useAuth();
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileSearch, setMobileSearch] = useState(false);
@@ -201,14 +197,6 @@ export default function AdminNavbar({ toggleSidebar }) {
           <FontAwesomeIcon icon={faStore} />
         </Link>
 
-        {/* Notifications */}
-        <button className={iconBtn} aria-label="Notifications">
-          <FontAwesomeIcon icon={faBell} />
-          <span className="absolute -right-0.5 -top-0.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-extrabold leading-none text-white ring-2 ring-[#FAF6EF]">
-            3
-          </span>
-        </button>
-
         {/* Settings */}
         <Link
           to="/admin/settings"
@@ -234,7 +222,9 @@ export default function AdminNavbar({ toggleSidebar }) {
             </span>
 
             <span className="hidden text-left leading-tight lg:block">
-              <span className="block text-sm font-bold text-[#16241F]">Admin</span>
+              <span className="block max-w-36 truncate text-sm font-bold text-[#16241F]">
+                {admin?.email || "Admin"}
+              </span>
               <span className="block text-[10px] uppercase tracking-wider text-[#B08946]">
                 Administrator
               </span>
@@ -256,7 +246,7 @@ export default function AdminNavbar({ toggleSidebar }) {
                   Welcome
                 </p>
                 <p className="mt-0.5 truncate text-sm font-semibold text-[#FAF6EF]">
-                  Admin
+                  {admin?.email || "Admin"}
                 </p>
               </div>
 

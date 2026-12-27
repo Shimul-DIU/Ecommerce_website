@@ -50,6 +50,14 @@ const CartPage = () => {
     });
   }, [cart]);
 
+  useEffect(() => {
+    if (loading || error) return;
+    const availableIds = new Set(products.map((product) => String(product._id)));
+    cart
+      .filter((id) => !availableIds.has(String(id)))
+      .forEach((id) => toggleCart(id));
+  }, [products, loading, error, cart, toggleCart]);
+
   // cart ids -> আসল প্রোডাক্ট
   const cartItems = useMemo(() => {
     if (!products) return [];

@@ -26,7 +26,7 @@ passport.use(
     try {
       const admin = await Admin.findById(jwt_payload.id);
 
-      if (admin) {
+      if (admin && admin.isActive) {
         return done(null, admin);
       } else {
         return done(null, false);

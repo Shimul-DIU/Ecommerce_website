@@ -7,18 +7,10 @@ const ordersDetails = async (req, res) => {
       user: req.user._id,
     }).sort({ createdAt: -1 });
 
-    if (orders.length === 0) {
-      return res.status(404).json({
-        message: "No orders found",
-      });
-    }
-
-    res.status(200).json({
-      orders,
-    });
+    return res.status(200).json({ orders });
 
   } catch (error) {
-    console.log(error);
+    console.error("Failed to fetch user orders:", error);
 
     res.status(500).json({
       message: "Server Error",

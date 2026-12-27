@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import emailjs from "@emailjs/browser";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faPhone,
@@ -15,11 +14,10 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import {
   faFacebookF,
-  faInstagram,
-  faTwitter,
   faWhatsapp,
 } from "@fortawesome/free-brands-svg-icons";
 import { useTranslation } from "../../utils/translations";
+import axiosInstance from "../../utils/axiosInstance";
 
 const inputClass =
   "w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all duration-200";
@@ -59,26 +57,26 @@ const Contact = () => {
     setError("");
 
     try {
-      await emailjs.send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        {
-          name: formData.name,
-          email: formData.email,
-          phone: formData.phone || "Not provided",
-          subject: formData.subject || "No subject",
-          message: formData.message,
-          time: new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka" }),
-        },
-        { publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY }
-      );
+      await axiosInstance.post("/api/support", {
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        message: formData.subject
+          ? `Subject: ${formData.subject}\n\n${formData.message}`
+          : formData.message,
+        category: "contact",
+        source: "contact-page",
+      });
 
       setIsSubmitted(true);
       setFormData({ name: "", email: "", phone: "", subject: "", message: "" });
       setTimeout(() => setIsSubmitted(false), 5000);
     } catch (err) {
       console.error("Email send failed:", err);
-      setError("Something went wrong. Please try again or contact us by phone.");
+      setError(
+        err.response?.data?.message ||
+          "Something went wrong. Please try again or contact us by phone."
+      );
     } finally {
       setIsSending(false);
     }
@@ -102,7 +100,7 @@ const Contact = () => {
     {
       id: "payment",
       q: "What payment methods do you accept?",
-      a: "We accept Cash on Delivery, Mobile Banking (bKash, Nagad, Rocket), and all major Debit/Credit cards.",
+      a: "We currently accept Cash on Delivery, bKash and Nagad. Mobile banking payments require the transaction details at checkout.",
     },
   ];
 
@@ -147,8 +145,6 @@ const Contact = () => {
 
   const socials = [
     { icon: faFacebookF, label: "Facebook", href: "https://www.facebook.com", hover: "hover:bg-blue-600" },
-    { icon: faInstagram, label: "Instagram", href: "#", hover: "hover:bg-pink-600" },
-    { icon: faTwitter, label: "Twitter", href: "#", hover: "hover:bg-sky-500" },
     { icon: faWhatsapp, label: "WhatsApp", href: "https://wa.me/8801922773703", hover: "hover:bg-emerald-600" },
   ];
 

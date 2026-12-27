@@ -30,8 +30,9 @@ const AdminLogin = () => {
       }
 
       setMessage("");
-      const response = await axiosInstance.post("/api/auth/admin/forgot-password",
-        formData,
+      const response = await axiosInstance.post(
+        "/api/auth/admin/forgot-password",
+        { email: formData.email }
       );
       // console.log(`response send serer ${response}`)
       setMessage(response.data.message)

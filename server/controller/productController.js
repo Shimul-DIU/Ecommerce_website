@@ -154,6 +154,27 @@ export const getAdminProduct = async (req, res) => {
   }
 };
 
+export const getProductById = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.productId)) {
+      return res.status(400).json({ success: false, message: "Invalid product ID" });
+    }
+
+    const product = await Product.findOne({
+      _id: req.params.productId,
+      status: "Active",
+    });
+    if (!product) {
+      return res.status(404).json({ success: false, message: "Product not found" });
+    }
+
+    return res.status(200).json({ success: true, data: product });
+  } catch (error) {
+    console.error("Get product error:", error);
+    return res.status(500).json({ success: false, message: "Failed to fetch product" });
+  }
+};
+
 export const updateProduct = async (req, res) => {
   try {
     const { productId } = req.params;
@@ -302,11 +323,11 @@ export const deleteProduct = async (req, res) => {
 };
 
 // ============================================================
-// ALL PRODUCTS (admin list)
+// Public storefront products
 // ============================================================
 export const DisplayProducts = async (req, res) => {
   try {
-    const products = await Product.find().sort({ createdAt: -1 });
+    const products = await Product.find({ status: "Active" }).sort({ createdAt: -1 });
 
     res.status(200).json({
       success: true,
@@ -317,6 +338,19 @@ export const DisplayProducts = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "server error",
+    });
+  }
+};
+
+export const getAdminProducts = async (_req, res) => {
+  try {
+    const products = await Product.find().sort({ createdAt: -1 });
+    return res.status(200).json({ success: true, data: products });
+  } catch (error) {
+    console.error("Failed to fetch admin products:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch products",
     });
   }
 };

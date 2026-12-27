@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import axios from "axios";
 import axiosInstance from "../utils/axiosInstance";
 const AdminResetPassword = () => {
 
@@ -15,6 +14,7 @@ const AdminResetPassword = () => {
   const handleSubmit = async (e) => {
 
     e.preventDefault();
+    setMessage("");
 
     try {
 
@@ -38,7 +38,9 @@ const AdminResetPassword = () => {
 
     catch (error) {
 
-      setMessage(error.response.data.message);
+      setMessage(
+        error.response?.data?.message || "Could not reset the password. Please try again."
+      );
 
     }
 
@@ -53,6 +55,8 @@ const AdminResetPassword = () => {
         <input
 
           type="password"
+          minLength={6}
+          required
 
           placeholder="New Password"
 

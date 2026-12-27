@@ -50,6 +50,10 @@ const orderSchema = new mongoose.Schema(
       type: Number,
       required: true,
     },
+    coupon: {
+      code: { type: String, trim: true, default: null },
+      discountAmount: { type: Number, min: 0, default: 0 },
+    },
     customer: {
       name: { type: String, required: true, trim: true },
       phone: { type: String, required: true, trim: true },

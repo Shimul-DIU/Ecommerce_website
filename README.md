@@ -28,6 +28,7 @@
 - Register / login with email and password, or **Google sign-in**
 - Forgot and reset password via email
 - Browse products by category (Men, Women, Fishing, Offers and more)
+- Product details with stock-aware cart and checkout actions
 - Search and filter products
 - Product reviews
 - Shopping cart with quantity update and remove
@@ -43,7 +44,9 @@
 - Admin dashboard
 - Product management: add, edit and manage products with image upload (Cloudinary)
 - Customer list
+- Customer account blocking and unblocking
 - Order management
+- Product review moderation
 - Protected admin routes
 
 ---
@@ -161,6 +164,7 @@ The app runs at `http://localhost:5173`.
 | `client` | `npm run preview` | Preview production build |
 | `client` | `npm run lint` | Run ESLint |
 | `server` | `npm start` | Start the API server |
+| `server` | `npm test` | Run backend tests |
 
 ---
 
@@ -192,6 +196,7 @@ CLOUDINARY_API_SECRET=your_api_secret
 
 # Email
 RESEND_API_KEY=your_resend_api_key
+EMAIL=your_support_inbox
 FORGOT_PASSWORD=your_mail_config
 ```
 
@@ -220,9 +225,13 @@ Base URL: `/api`
 | `/api/auth` | User and admin register, login, refresh token, logout, forgot / reset password, Google login |
 | `/api/user` | User profile (protected) |
 | `/api/admin` | Admin operations such as adding products (protected) |
-| `/api/products` | List and display products |
+| `/api/products` | List active products, display product details and deals |
+| `/api/admin/products` | List all products, including inactive products (protected) |
+| `/api/admin/customers` | List customers and update blocked status (protected) |
+| `/api/admin/reviews` | List and delete product reviews (protected) |
 | `/api/orders` | Create orders and fetch order details (protected) |
 | `/api/reviews` | Create and fetch product reviews |
+| `/api/newsletter` | Subscribe an email address to store updates |
 
 ---
 

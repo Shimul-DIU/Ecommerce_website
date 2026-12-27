@@ -18,6 +18,9 @@ import authRouter from './routes/authRoute.js';
 import reviewRouter from './routes/reviewRouter.js';
 import wishlistRouter from './routes/wishlist.route.js';
 import supportRouter from './routes/supportRoute.js';
+import newsletterRouter from './routes/newsletterRoute.js';
+import couponRouter from './routes/couponRoute.js';
+import bannerRouter from './routes/bannerRoute.js';
 
 const app = express();
 
@@ -52,5 +55,8 @@ app.use('/api/orders', orderRouter);
 app.use("/api/reviews", reviewRouter);
 app.use('/api/wishlist', wishlistRouter);
 app.use('/api/support', supportRouter);
+app.use('/api/newsletter', newsletterRouter);
+app.use('/api/coupons', couponRouter);
+app.use('/api/banners', bannerRouter);
 
 export default app;

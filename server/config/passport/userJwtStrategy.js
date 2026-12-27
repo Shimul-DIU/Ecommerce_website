@@ -23,7 +23,7 @@ passport.use(
     try {
       const user = await Users.findById(jwt_payload.id);
 
-      if (user) {
+      if (user && !user.isBlocked) {
         return done(null, user);
       } else {
         return done(null, false);
