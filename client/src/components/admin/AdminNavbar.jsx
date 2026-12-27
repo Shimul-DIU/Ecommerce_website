@@ -24,7 +24,7 @@ const PAGE_TITLES = {
 };
 
 const iconBtn =
-  "relative flex h-10 w-10 items-center justify-center rounded-full border border-[#E4DDCE] bg-white text-[#16241F]/70 transition-all duration-200 hover:border-[#B08946] hover:bg-[#B08946] hover:text-[#16241F]";
+  "relative flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition-all duration-200 hover:border-black hover:bg-black hover:text-white";
 
 export default function AdminNavbar({ toggleSidebar }) {
   const navigate = useNavigate();
@@ -105,24 +105,24 @@ export default function AdminNavbar({ toggleSidebar }) {
   }, []);
 
   return (
-    <nav className="sticky top-0 z-40 flex h-16 w-full items-center justify-between gap-3 border-b-2 border-[#B08946] bg-[#FAF6EF] px-3 shadow-md sm:px-4 md:px-6">
+    <nav className="admin-navbar sticky top-0 z-40 flex h-16 w-full items-center justify-between gap-3 px-3 sm:px-4 md:px-6">
       {/* ================= LEFT ================= */}
       <div className="flex items-center gap-3">
         {/* Mobile menu button */}
         <button
           onClick={toggleSidebar}
           aria-label="Open sidebar"
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#16241F] text-[#B08946] shadow-sm transition-colors hover:bg-[#B08946] hover:text-[#16241F] md:hidden"
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-black text-white shadow-sm transition-colors hover:bg-gray-800 md:hidden"
         >
           <FontAwesomeIcon icon={faBars} />
         </button>
 
         {/* Page title */}
         <div className="leading-tight">
-          <p className="hidden text-[10px] font-bold uppercase tracking-[0.22em] text-[#B08946] sm:block">
+          <p className="hidden text-[10px] font-bold uppercase tracking-[0.22em] text-gray-500 sm:block">
             Admin Panel
           </p>
-          <h1 className="text-base font-extrabold text-[#16241F] sm:text-lg">
+          <h1 className="text-base font-extrabold text-black sm:text-lg">
             {pageTitle}
           </h1>
         </div>
@@ -136,14 +136,14 @@ export default function AdminNavbar({ toggleSidebar }) {
         <div
           className={`flex h-11 items-center overflow-hidden rounded-full bg-white transition-all duration-200 ${
             searchFocused
-              ? "ring-2 ring-[#B08946] shadow-[0_0_0_4px_rgba(176,137,70,0.2)]"
-              : "ring-1 ring-[#B08946]/30"
+              ? "ring-2 ring-black/20 shadow-sm"
+              : "ring-1 ring-gray-200"
           }`}
         >
           <button
             type="submit"
             aria-label="Search"
-            className="ml-4 shrink-0 text-sm text-[#B08946] transition-colors hover:text-[#16241F]"
+            className="ml-4 shrink-0 text-sm text-gray-700 transition-colors hover:text-black"
           >
             <FontAwesomeIcon icon={faSearch} />
           </button>
@@ -156,7 +156,7 @@ export default function AdminNavbar({ toggleSidebar }) {
             placeholder="Search products..."
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setSearchFocused(false)}
-            className="h-full w-full flex-1 bg-transparent px-3 text-sm text-[#16241F] outline-none placeholder:text-[#16241F]/40"
+            className="h-full w-full flex-1 bg-transparent px-3 text-sm text-gray-900 outline-none placeholder:text-gray-400"
           />
 
           {query ? (
@@ -164,12 +164,12 @@ export default function AdminNavbar({ toggleSidebar }) {
               type="button"
               onClick={clearSearch}
               aria-label="Clear search"
-              className="mr-3 flex h-6 w-6 items-center justify-center rounded-full text-[#16241F]/50 transition-colors hover:bg-[#FAF6EF] hover:text-[#16241F]"
+              className="mr-3 flex h-6 w-6 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-black"
             >
               <FontAwesomeIcon icon={faXmark} className="text-xs" />
             </button>
           ) : (
-            <kbd className="mr-3 hidden rounded-md border border-[#E4DDCE] bg-[#FAF6EF] px-2 py-0.5 text-[10px] font-semibold text-[#16241F]/50 lg:block">
+            <kbd className="mr-3 hidden rounded-md border border-gray-200 bg-gray-50 px-2 py-0.5 text-[10px] font-semibold text-gray-500 lg:block">
               Ctrl K
             </kbd>
           )}
@@ -209,43 +209,43 @@ export default function AdminNavbar({ toggleSidebar }) {
         {/* Profile */}
         <div
           ref={profileRef}
-          className="relative ml-1 border-l border-[#16241F]/15 pl-2.5 sm:pl-3"
+          className="relative ml-1 border-l border-gray-200 pl-2.5 sm:pl-3"
         >
           <button
             onClick={() => setProfileOpen((p) => !p)}
             aria-haspopup="true"
             aria-expanded={profileOpen}
-            className="flex items-center gap-2 rounded-full p-1 pr-2 transition-colors hover:bg-white sm:pr-3"
+            className="flex items-center gap-2 rounded-full p-1 pr-2 transition-colors hover:bg-gray-100 sm:pr-3"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#16241F] text-[#B08946] ring-2 ring-[#B08946]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black text-white ring-2 ring-gray-200">
               <FontAwesomeIcon icon={faUser} className="text-sm" />
             </span>
 
             <span className="hidden text-left leading-tight lg:block">
-              <span className="block max-w-36 truncate text-sm font-bold text-[#16241F]">
+              <span className="block max-w-36 truncate text-sm font-bold text-black">
                 {admin?.email || "Admin"}
               </span>
-              <span className="block text-[10px] uppercase tracking-wider text-[#B08946]">
+              <span className="block text-[10px] uppercase tracking-wider text-gray-500">
                 Administrator
               </span>
             </span>
 
             <FontAwesomeIcon
               icon={faChevronDown}
-              className={`text-[10px] text-[#16241F]/60 transition-transform duration-200 ${
-                profileOpen ? "rotate-180 text-[#B08946]" : ""
+              className={`text-[10px] text-gray-500 transition-transform duration-200 ${
+                profileOpen ? "rotate-180 text-black" : ""
               }`}
             />
           </button>
 
           {/* Dropdown */}
           {profileOpen && (
-            <div className="absolute right-0 top-full mt-2 w-56 overflow-hidden rounded-2xl border border-[#E4DDCE] bg-white text-sm shadow-2xl">
-              <div className="bg-[#16241F] px-4 py-3">
-                <p className="text-[10px] uppercase tracking-[0.2em] text-[#B08946]">
+            <div className="absolute right-0 top-full mt-2 w-56 overflow-hidden rounded-2xl border border-gray-200 bg-white text-sm shadow-2xl">
+              <div className="bg-black px-4 py-3">
+                <p className="text-[10px] uppercase tracking-[0.2em] text-gray-300">
                   Welcome
                 </p>
-                <p className="mt-0.5 truncate text-sm font-semibold text-[#FAF6EF]">
+                <p className="mt-0.5 truncate text-sm font-semibold text-white">
                   {admin?.email || "Admin"}
                 </p>
               </div>
@@ -253,33 +253,33 @@ export default function AdminNavbar({ toggleSidebar }) {
               <Link
                 to="/admin/settings"
                 onClick={() => setProfileOpen(false)}
-                className="flex items-center gap-3 px-4 py-2.5 text-[#16241F] transition-colors hover:bg-[#FAF6EF] hover:text-[#B08946]"
+                className="flex items-center gap-3 px-4 py-2.5 text-gray-800 transition-colors hover:bg-gray-100 hover:text-black"
               >
-                <FontAwesomeIcon icon={faUser} className="w-4 text-xs text-[#B08946]" />
+                <FontAwesomeIcon icon={faUser} className="w-4 text-xs text-gray-500" />
                 My Profile
               </Link>
 
               <Link
                 to="/admin/settings"
                 onClick={() => setProfileOpen(false)}
-                className="flex items-center gap-3 px-4 py-2.5 text-[#16241F] transition-colors hover:bg-[#FAF6EF] hover:text-[#B08946]"
+                className="flex items-center gap-3 px-4 py-2.5 text-gray-800 transition-colors hover:bg-gray-100 hover:text-black"
               >
-                <FontAwesomeIcon icon={faGear} className="w-4 text-xs text-[#B08946]" />
+                <FontAwesomeIcon icon={faGear} className="w-4 text-xs text-gray-500" />
                 Settings
               </Link>
 
               <Link
                 to="/"
                 onClick={() => setProfileOpen(false)}
-                className="flex items-center gap-3 px-4 py-2.5 text-[#16241F] transition-colors hover:bg-[#FAF6EF] hover:text-[#B08946]"
+                className="flex items-center gap-3 px-4 py-2.5 text-gray-800 transition-colors hover:bg-gray-100 hover:text-black"
               >
-                <FontAwesomeIcon icon={faStore} className="w-4 text-xs text-[#B08946]" />
+                <FontAwesomeIcon icon={faStore} className="w-4 text-xs text-gray-500" />
                 View Store
               </Link>
 
               <button
                 onClick={handleLogout}
-                className="flex w-full items-center gap-3 border-t border-[#E4DDCE]/70 px-4 py-2.5 text-left text-red-500 transition-colors hover:bg-red-50"
+                className="flex w-full items-center gap-3 border-t border-gray-200 px-4 py-2.5 text-left text-gray-700 transition-colors hover:bg-gray-100 hover:text-black"
               >
                 <FontAwesomeIcon icon={faSignOutAlt} className="w-4 text-xs" />
                 Logout
@@ -293,13 +293,13 @@ export default function AdminNavbar({ toggleSidebar }) {
       {mobileSearch && (
         <form
           onSubmit={handleSearch}
-          className="absolute left-0 top-full w-full border-b-2 border-[#B08946] bg-[#FAF6EF] p-3 shadow-lg md:hidden"
+          className="absolute left-0 top-full w-full border-b border-gray-200 bg-white p-3 shadow-lg md:hidden"
         >
-          <div className="flex h-11 items-center overflow-hidden rounded-full bg-white ring-1 ring-[#B08946]/40">
+          <div className="flex h-11 items-center overflow-hidden rounded-full bg-white ring-1 ring-gray-200">
             <button
               type="submit"
               aria-label="Search"
-              className="ml-4 shrink-0 text-sm text-[#B08946]"
+              className="ml-4 shrink-0 text-sm text-gray-700"
             >
               <FontAwesomeIcon icon={faSearch} />
             </button>
@@ -309,7 +309,7 @@ export default function AdminNavbar({ toggleSidebar }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search products..."
-              className="h-full w-full bg-transparent px-3 text-sm text-[#16241F] outline-none placeholder:text-[#16241F]/40"
+              className="h-full w-full bg-transparent px-3 text-sm text-gray-900 outline-none placeholder:text-gray-400"
             />
           </div>
         </form>

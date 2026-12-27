@@ -42,7 +42,7 @@ const CountBadge = ({ count, color, textColor = "#fff" }) => {
   if (!count) return null;
   return (
     <span
-      className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 text-[10px] font-extrabold rounded-full flex items-center justify-center leading-none shadow-md ring-2 ring-[#16241F]"
+      className="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 text-[10px] font-extrabold rounded-full flex items-center justify-center leading-none shadow-md ring-2 ring-white"
       style={{ background: color, color: textColor }}
     >
       {count > 99 ? "99+" : count}
@@ -52,9 +52,9 @@ const CountBadge = ({ count, color, textColor = "#fff" }) => {
 
 /* ---------------- Round icon button style ---------------- */
 const iconBtn =
-  "relative w-10 h-10 rounded-full flex items-center justify-center text-[#FAF6EF]/80 border border-[#FAF6EF]/10 bg-white/5 hover:bg-[#B08946] hover:text-[#16241F] hover:border-[#B08946] transition-all duration-200";
+  "relative w-10 h-10 rounded-full flex items-center justify-center text-[#1D4568] border border-[#D5E0E9] bg-white hover:bg-[#EFF4F8] hover:border-[#1D4568] transition-all duration-200";
 
-const Navbar = ({ onMenuClick }) => {
+const Navbar = ({ onMenuClick, alwaysExpanded = false }) => {
   const { accessToken, logout, user } = useContext(AuthContext);
 
   const navigate = useNavigate();
@@ -193,6 +193,7 @@ const Navbar = ({ onMenuClick }) => {
   };
 
   const collapsedClass = isScrolled
+    && !alwaysExpanded
     ? "max-h-0 opacity-0 py-0 pointer-events-none overflow-hidden"
     : "max-h-20 opacity-100";
 
@@ -206,12 +207,12 @@ const Navbar = ({ onMenuClick }) => {
       <img
         src={user.avatar}
         alt={user.fullname}
-        className={`${AVATAR_SIZE} rounded-full object-cover ring-2 ring-[#B08946]`}
+        className={`${AVATAR_SIZE} rounded-full object-cover ring-2 ring-[#1D4568]`}
       />
     ) : (
       <div
         title={user?.fullname}
-        className={`${AVATAR_SIZE} rounded-full bg-[#B08946] text-[#16241F] font-bold flex items-center justify-center text-sm ring-2 ring-[#FAF6EF]/20`}
+        className={`${AVATAR_SIZE} rounded-full bg-[#1D4568] text-white font-bold flex items-center justify-center text-sm ring-2 ring-[#D5E0E9]`}
       >
         {accessToken ? (
           getInitials(user?.fullname)
@@ -224,11 +225,11 @@ const Navbar = ({ onMenuClick }) => {
   /* ---------- Reusable: User dropdown ---------- */
   const UserMenu = ({ onClose, className = "" }) => (
     <div
-      className={`absolute z-50 w-52 overflow-hidden rounded-2xl border border-[#E4DDCE] bg-white shadow-2xl text-sm ${className}`}
+      className={`absolute z-50 w-52 overflow-hidden rounded-2xl border border-[#D5E0E9] bg-white shadow-2xl text-sm ${className}`}
     >
-      <div className="bg-[#16241F] px-4 py-3">
-        <p className="text-[10px] uppercase tracking-[0.2em] text-[#B08946]">{t("Welcome")}</p>
-        <p className="mt-0.5 truncate text-sm font-semibold text-[#FAF6EF]">
+      <div className="bg-[#1D4568] px-4 py-3">
+        <p className="text-[10px] uppercase tracking-[0.2em] text-[#F2A4CB]">{t("Welcome")}</p>
+        <p className="mt-0.5 truncate text-sm font-semibold text-white">
           {user?.fullname || "User"}
         </p>
       </div>
@@ -240,15 +241,15 @@ const Navbar = ({ onMenuClick }) => {
           key={m.to}
           to={m.to}
           onClick={onClose}
-          className="flex items-center gap-3 px-4 py-2.5 text-[#16241F] hover:bg-[#FAF6EF] hover:text-[#B08946] transition-colors"
+          className="flex items-center gap-3 px-4 py-2.5 text-[#1D4568] hover:bg-[#EFF4F8] transition-colors"
         >
-          <FontAwesomeIcon icon={m.icon} className="text-xs w-4 text-[#B08946]" />
+          <FontAwesomeIcon icon={m.icon} className="text-xs w-4 text-[#C23E8A]" />
           {m.label}
         </Link>
       ))}
       <button
         onClick={handleLogout}
-        className="w-full flex items-center gap-3 px-4 py-2.5 border-t border-[#E4DDCE]/70 text-left text-red-500 hover:bg-red-50 transition-colors"
+        className="w-full flex items-center gap-3 px-4 py-2.5 border-t border-[#D5E0E9] text-left text-[#1D4568] hover:bg-[#EFF4F8] transition-colors"
       >
         <FontAwesomeIcon icon={faSignOutAlt} className="text-xs w-4" /> Logout
       </button>
@@ -259,16 +260,16 @@ const Navbar = ({ onMenuClick }) => {
   const Suggestions = ({ className = "" }) =>
     searchFocused && searchSuggestions.length > 0 ? (
       <div
-        className={`absolute z-50 overflow-hidden rounded-2xl border border-[#E4DDCE] bg-white shadow-2xl ${className}`}
+        className={`absolute z-50 overflow-hidden rounded-2xl border border-[#D5E0E9] bg-white shadow-2xl ${className}`}
       >
         {searchSuggestions.map((item) => (
           <button
             type="button"
             key={item._id}
             onMouseDown={() => handleSuggestionClick(item.name)}
-            className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-[#16241F] hover:bg-[#FAF6EF] hover:text-[#B08946] transition-colors"
+            className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm text-[#1D4568] hover:bg-[#EFF4F8] transition-colors"
           >
-            <FontAwesomeIcon icon={faSearch} className="text-xs text-[#B08946]" />
+            <FontAwesomeIcon icon={faSearch} className="text-xs text-[#C23E8A]" />
             <span className="truncate">{item.name}</span>
           </button>
         ))}
@@ -280,29 +281,29 @@ const Navbar = ({ onMenuClick }) => {
       <div className="w-full">
         {/* ================= TOP UTILITY BAR ================= */}
         <div
-          className={`w-full bg-[#0F1A16] text-[#FAF6EF]/60 text-xs transition-all duration-300 ${collapsedClass}`}
+          className={`w-full bg-[#1D4568] text-white text-xs transition-all duration-300 ${collapsedClass}`}
         >
           <div className={`${CONTAINER} flex items-center justify-between py-1.5 px-2 sm:px-4 lg:px-6`}>
             <div className="flex items-center gap-2 sm:gap-4">
-              <span className="hidden md:flex items-center gap-1.5 text-[#B08946]">
+              <span className="hidden md:flex items-center gap-1.5 text-white">
                 <FontAwesomeIcon icon={faTruckFast} className="text-[11px]" />
                 <span className="font-medium">
                   {language === "BN" ? "২০০০ টাকার উপরে ফ্রি ডেলিভারি" : "Free delivery over ৳2000"}
                 </span>
               </span>
-              <span className="hidden md:block h-3 w-px bg-white/15" />
+              <span className="hidden md:block h-3 w-px bg-white/30" />
               <div className="flex items-center gap-2">
-                <Link to="/help" className="hover:text-[#B08946] transition-colors">{t("Help")}</Link>
-                <span className="text-white/15">|</span>
-                <Link to="/support" className="hover:text-[#B08946] transition-colors">{t("Support")}</Link>
-                <span className="text-white/15">|</span>
-                <Link to="/contact" className="hover:text-[#B08946] transition-colors">{t("Contact")}</Link>
+                <Link to="/help" className="hover:text-[#F2A4CB] transition-colors">{t("Help")}</Link>
+                <span className="text-white/50">|</span>
+                <Link to="/support" className="hover:text-[#F2A4CB] transition-colors">{t("Support")}</Link>
+                <span className="text-white/50">|</span>
+                <Link to="/contact" className="hover:text-[#F2A4CB] transition-colors">{t("Contact")}</Link>
               </div>
             </div>
 
             <div className="flex items-center gap-2 sm:gap-4">
-              <div className="flex items-center gap-1.5 hover:text-[#B08946] transition-colors">
-                <FontAwesomeIcon icon={faGlobe} className="text-[#B08946]" />
+              <div className="flex items-center gap-1.5 text-white hover:text-[#F2A4CB] transition-colors">
+                <FontAwesomeIcon icon={faGlobe} className="text-white" />
                 <select
                   value={language}
                   onChange={(e) => setLanguage(e.target.value)}
@@ -331,21 +332,21 @@ const Navbar = ({ onMenuClick }) => {
 
         {/* ================= MOBILE SEARCH ================= */}
         {searchOpen ? (
-          <nav className="md:hidden w-full bg-[#16241F]">
+          <nav className="md:hidden w-full bg-white">
             <div className={`${CONTAINER} px-3 py-3 flex items-center gap-3`}>
               <button
                 onClick={handleSearchClose}
                 aria-label="Close search"
-                className="text-[#FAF6EF] hover:text-[#B08946] transition-colors shrink-0 p-2 -m-2"
+                className="text-[#1D4568] hover:text-[#C23E8A] transition-colors shrink-0 p-2 -m-2"
               >
                 <FontAwesomeIcon icon={faArrowLeft} className={ICON_ACTION} />
               </button>
               <div className="relative flex-1">
                 <form
                   onSubmit={handleSearchSubmit}
-                  className="flex items-center bg-[#FAF6EF] rounded-full pl-4 pr-2 h-10 border border-[#B08946]/50"
+                  className="flex items-center bg-white rounded-full pl-4 pr-2 h-10 border border-[#D5E0E9]"
                 >
-                  <FontAwesomeIcon icon={faSearch} className="text-[#B08946] text-sm mr-2 shrink-0" />
+                  <FontAwesomeIcon icon={faSearch} className="text-[#1D4568] text-sm mr-2 shrink-0" />
                   <input
                     type="search"
                     value={query}
@@ -353,14 +354,14 @@ const Navbar = ({ onMenuClick }) => {
                     onFocus={() => setSearchFocused(true)}
                     placeholder={t("Search products...")}
                     autoFocus
-                    className="flex-1 h-full outline-none bg-transparent text-sm text-[#16241F] placeholder:text-[#16241F]/40"
+                    className="flex-1 h-full outline-none bg-transparent text-sm text-[#1D4568] placeholder:text-gray-400"
                   />
                 </form>
                 <Suggestions className="top-12 left-0 right-0" />
               </div>
               <button
                 aria-label="Voice search"
-                className="text-[#FAF6EF] hover:text-[#B08946] transition-colors shrink-0 p-2 -m-2"
+                className="text-[#1D4568] hover:text-[#C23E8A] transition-colors shrink-0 p-2 -m-2"
               >
                 <FontAwesomeIcon icon={faMicrophone} className={ICON_ACTION} />
               </button>
@@ -371,10 +372,10 @@ const Navbar = ({ onMenuClick }) => {
             {/* ================= DESKTOP NAVBAR ================= */}
             <div className="hidden w-full md:block">
               {/* ROW 1: Logo + Search + Actions */}
-              <nav className="w-full bg-[#16241F]">
+              <nav className="w-full bg-white">
                 <div className={`${CONTAINER} h-[68px] flex items-center px-4 lg:px-6 gap-6 lg:gap-10`}>
                   <Link to="/" className="shrink-0 flex items-center">
-                    <span className="flex items-center bg-[#FAF6EF] rounded-xl px-3 py-1 ring-2 ring-[#B08946]/60">
+                    <span className="flex items-center bg-white rounded-xl px-3 py-1 ring-1 ring-[#D5E0E9]">
                       <img src={logo} alt="logo" className="h-9 transition-all duration-300" />
                     </span>
                   </Link>
@@ -383,25 +384,25 @@ const Navbar = ({ onMenuClick }) => {
                   <div className="relative flex-1 flex justify-center">
                     <form
                       onSubmit={handleSearchSubmit}
-                      className={`flex items-center rounded-full h-11 w-full max-w-xl bg-[#FAF6EF] overflow-hidden transition-all duration-200 ${
+                      className={`flex items-center rounded-full h-11 w-full max-w-xl bg-white overflow-hidden transition-all duration-200 ${
                         searchFocused
-                          ? "ring-2 ring-[#B08946] shadow-[0_0_0_4px_rgba(176,137,70,0.2)]"
-                          : "ring-1 ring-[#B08946]/30"
+                          ? "ring-2 ring-[#1D4568]/20 shadow-sm"
+                          : "ring-1 ring-[#D5E0E9]"
                       }`}
                     >
-                      <FontAwesomeIcon icon={faSearch} className="text-[#B08946] text-sm ml-5 shrink-0" />
+                      <FontAwesomeIcon icon={faSearch} className="text-[#1D4568] text-sm ml-5 shrink-0" />
                       <input
                         type="text"
                         value={query}
                         placeholder={language === "BN" ? "পণ্য খুঁজুন..." : "Search for products..."}
-                        className="flex-1 h-full outline-none bg-transparent text-sm text-[#16241F] placeholder:text-[#16241F]/40 px-3"
+                        className="flex-1 h-full outline-none bg-transparent text-sm text-[#1D4568] placeholder:text-gray-400 px-3"
                         onChange={(e) => setQuery(e.target.value)}
                         onFocus={() => setSearchFocused(true)}
                         onBlur={() => setSearchFocused(false)}
                       />
                       <button
                         type="submit"
-                        className="h-full px-6 text-sm font-bold shrink-0 transition-colors bg-[#B08946] text-[#16241F] hover:bg-[#C49A52]"
+                        className="h-full px-6 text-sm font-bold shrink-0 transition-colors bg-[#C23E8A] text-white hover:bg-[#AD3479]"
                       >
                         {language === "BN" ? "খুঁজুন" : "Search"}
                       </button>
@@ -413,16 +414,16 @@ const Navbar = ({ onMenuClick }) => {
                   <div className="flex items-center gap-2.5 shrink-0">
                     <Link to="/userDashboard/wishlist" className={iconBtn} aria-label="Wishlist">
                       <FontAwesomeIcon icon={faHeart} className={ICON_ACTION} />
-                      <CountBadge count={wishlist.length} color="#EF4444" />
+                      <CountBadge count={wishlist.length} color="#C23E8A" textColor="#FFFFFF" />
                     </Link>
 
                     <Link to="/userDashboard/cart" className={iconBtn} aria-label="Cart">
                       <FontAwesomeIcon icon={faCartShopping} className={ICON_ACTION} />
-                      <CountBadge count={cart.length} color="#B08946" textColor="#16241F" />
+                      <CountBadge count={cart.length} color="#C23E8A" textColor="#FFFFFF" />
                     </Link>
 
                     <div
-                      className="relative ml-1 pl-3 border-l border-[#FAF6EF]/15"
+                      className="relative ml-1 pl-3 border-l border-[#D5E0E9]"
                       onMouseLeave={() => setIsUserMenuOpen(false)}
                     >
                       <div
@@ -449,7 +450,7 @@ const Navbar = ({ onMenuClick }) => {
 
               {/* ROW 2: Nav Items */}
               <div
-                className={`w-full overflow-visible transition-all duration-300 bg-[#FAF6EF] border-b-2 border-[#B08946] ${collapsedClass}`}
+                className={`w-full overflow-visible transition-all duration-300 bg-[#EFF4F8] border-b border-[#D5E0E9] ${collapsedClass}`}
               >
                 <div
                   className={`${CONTAINER} flex items-center justify-between gap-1 sm:gap-2 text-xs sm:text-sm font-semibold h-11 md:h-12 lg:h-[52px] px-4 lg:px-6`}
@@ -464,7 +465,7 @@ const Navbar = ({ onMenuClick }) => {
                       {item.id === "all" ? (
                         <NavLink
                           to={item.path}
-                          className="flex items-center gap-2 bg-[#16241F] text-[#FAF6EF] hover:bg-[#B08946] hover:text-[#16241F] px-4 py-2 rounded-full text-sm font-bold shadow-sm transition-colors duration-200"
+                          className="flex items-center gap-2 bg-[#1D4568] text-white hover:bg-[#173A59] px-4 py-2 rounded-full text-sm font-bold shadow-sm transition-colors duration-200"
                         >
                           <FontAwesomeIcon icon={faTableCellsLarge} className="text-xs" />
                           {item.name}
@@ -479,10 +480,10 @@ const Navbar = ({ onMenuClick }) => {
                         <NavLink
                           to={item.path}
                           className={({ isActive }) =>
-                            `relative h-full flex items-center gap-1.5 px-1 transition-colors after:absolute after:left-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-[#B08946] after:transition-all after:duration-300 ${
+                            `relative h-full flex items-center gap-1.5 px-1 transition-colors after:absolute after:left-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-[#C23E8A] after:transition-all after:duration-300 ${
                               isActive
-                                ? "text-[#16241F] after:w-full"
-                                : "text-[#16241F]/65 hover:text-[#B08946] after:w-0 hover:after:w-full"
+                                ? "text-black after:w-full"
+                                : "text-black hover:text-black after:w-0 hover:after:w-full"
                             }`
                           }
                         >
@@ -491,7 +492,7 @@ const Navbar = ({ onMenuClick }) => {
                             <FontAwesomeIcon
                               icon={faChevronDown}
                               className={`text-[10px] transition-transform duration-200 ${
-                                activeDropdown === item.id ? "rotate-180 text-[#B08946]" : ""
+                                activeDropdown === item.id ? "rotate-180 text-black" : ""
                               }`}
                             />
                           )}
@@ -501,13 +502,13 @@ const Navbar = ({ onMenuClick }) => {
                       {/* Mega Dropdown for "All Categories" */}
                       {item.id === "all" && activeDropdown === "all" && (
                         <div
-                          className="absolute top-full left-0 z-50 overflow-hidden rounded-2xl border border-[#E4DDCE] bg-white shadow-2xl border-t-[3px] border-t-[#B08946]"
+                          className="absolute top-full left-0 z-50 overflow-hidden rounded-2xl border border-[#D5E0E9] bg-white shadow-2xl border-t-[3px] border-t-[#C23E8A]"
                           style={{ width: "640px" }}
                         >
                           <div className="grid grid-cols-5 gap-4 p-5">
                             {Object.entries(categoryItems.all).map(([category, items]) => (
                               <div key={category}>
-                                <div className="mb-2 pb-1.5 border-b border-[#E4DDCE] font-bold text-[#16241F] capitalize text-xs tracking-wide">
+                                <div className="mb-2 pb-1.5 border-b border-[#D5E0E9] font-bold text-black capitalize text-sm lg:text-base tracking-wide">
                                   {category}
                                 </div>
                                 <div className="flex flex-col gap-1.5">
@@ -516,7 +517,7 @@ const Navbar = ({ onMenuClick }) => {
                                       key={subItem}
                                       to={getCategoryLink(category, subItem)}
                                       onClick={() => setActiveDropdown(null)}
-                                      className="w-fit text-[12px] font-medium text-[#16241F]/60 transition-all hover:text-[#B08946] hover:translate-x-1"
+                                      className="w-fit text-sm lg:text-base font-medium text-black transition-all hover:text-black hover:translate-x-1"
                                     >
                                       {t(subItem)}
                                     </Link>
@@ -530,13 +531,13 @@ const Navbar = ({ onMenuClick }) => {
 
                       {/* Dropdown for "Products" */}
                       {item.id === "products" && activeDropdown === "products" && (
-                        <div className="absolute top-full left-0 z-50 min-w-[210px] overflow-hidden rounded-2xl border border-[#E4DDCE] bg-white py-2 shadow-2xl border-t-[3px] border-t-[#B08946]">
+                        <div className="absolute top-full left-0 z-50 min-w-[210px] overflow-hidden rounded-2xl border border-[#D5E0E9] bg-white py-2 shadow-2xl border-t-[3px] border-t-[#C23E8A]">
                           {productCategories.map((cat) => (
                             <Link
                               key={cat.path}
                               to={cat.path}
                               onClick={() => setActiveDropdown(null)}
-                              className="block px-5 py-2 text-sm font-medium text-[#16241F]/75 transition-all hover:bg-[#FAF6EF] hover:text-[#B08946] hover:pl-6"
+                              className="block px-5 py-2 text-sm lg:text-base font-medium text-black transition-all hover:bg-[#EFF4F8] hover:text-black hover:pl-6"
                             >
                               {t(cat.name)}
                             </Link>
@@ -549,13 +550,13 @@ const Navbar = ({ onMenuClick }) => {
                         item.id !== "products" &&
                         item.hasDropdown &&
                         activeDropdown === item.id && (
-                          <div className="absolute top-full left-0 z-50 min-w-[190px] overflow-hidden rounded-2xl border border-[#E4DDCE] bg-white py-2 shadow-2xl border-t-[3px] border-t-[#B08946]">
+                          <div className="absolute top-full left-0 z-50 min-w-[190px] overflow-hidden rounded-2xl border border-[#D5E0E9] bg-white py-2 shadow-2xl border-t-[3px] border-t-[#C23E8A]">
                             {item.items?.map((subItem) => (
                               <Link
                                 key={subItem}
                                 to={getCategoryLink(item.id, subItem)}
                                 onClick={() => setActiveDropdown(null)}
-                                className="block px-5 py-2 text-sm font-medium text-[#16241F]/75 transition-all hover:bg-[#FAF6EF] hover:text-[#B08946] hover:pl-6"
+                                className="block px-5 py-2 text-sm lg:text-base font-medium text-black transition-all hover:bg-[#EFF4F8] hover:text-black hover:pl-6"
                               >
                                 {t(subItem)}
                               </Link>
@@ -570,39 +571,39 @@ const Navbar = ({ onMenuClick }) => {
 
             {/* ================= MOBILE NAVBAR ================= */}
             <div className="md:hidden w-full">
-              <nav className="w-full bg-[#16241F] border-b border-[#B08946]/40 transition-all duration-300">
+              <nav className="w-full bg-white border-b border-[#D5E0E9] transition-all duration-300">
                 <div className={`${CONTAINER} h-14 flex items-center justify-between px-3`}>
                   <Link to="/" className="shrink-0">
-                    <span className="flex items-center bg-[#FAF6EF] rounded-lg px-2 py-0.5 ring-1 ring-[#B08946]/60">
+                    <span className="flex items-center bg-white rounded-lg px-2 py-0.5 ring-1 ring-gray-200">
                       <img src={logo} alt="logo" className="h-8 transition-all duration-300" />
                     </span>
                   </Link>
 
-                  <div className="flex items-center gap-1.5 text-[#FAF6EF]">
+                  <div className="flex items-center gap-1.5 text-[#1D4568]">
                     <button
                       onClick={handleSearchOpen}
                       aria-label="Search"
-                      className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors"
+                      className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#EFF4F8] transition-colors"
                     >
                       <FontAwesomeIcon icon={faSearch} className={ICON_ACTION} />
                     </button>
 
                     <Link
                       to="/userDashboard/wishlist"
-                      className="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors"
+                      className="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#EFF4F8] transition-colors"
                       aria-label="Wishlist"
                     >
                       <FontAwesomeIcon icon={faHeart} className={ICON_ACTION} />
-                      <CountBadge count={wishlist.length} color="#EF4444" />
+                      <CountBadge count={wishlist.length} color="#C23E8A" textColor="#FFFFFF" />
                     </Link>
 
                     <Link
                       to="/userDashboard/cart"
-                      className="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors"
+                      className="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-[#EFF4F8] transition-colors"
                       aria-label="Cart"
                     >
                       <FontAwesomeIcon icon={faCartShopping} className={ICON_ACTION} />
-                      <CountBadge count={cart.length} color="#B08946" textColor="#16241F" />
+                      <CountBadge count={cart.length} color="#C23E8A" textColor="#FFFFFF" />
                     </Link>
 
                     <div className="flex items-center relative" ref={mobileMenuRef}>
@@ -628,7 +629,7 @@ const Navbar = ({ onMenuClick }) => {
                     <button
                       onClick={onMenuClick}
                       aria-label="Open menu"
-                      className="w-9 h-9 rounded-full flex items-center justify-center bg-[#B08946] text-[#16241F] hover:bg-[#C49A52] transition-colors"
+                      className="w-9 h-9 rounded-full flex items-center justify-center bg-[#1D4568] text-white hover:bg-[#173A59] transition-colors"
                     >
                       <FontAwesomeIcon icon={faBars} className="text-base" />
                     </button>
@@ -637,32 +638,32 @@ const Navbar = ({ onMenuClick }) => {
               </nav>
 
               {/* Mobile Category Bar */}
-              <div className={`bg-[#FAF6EF] w-full border-b-2 border-[#B08946] transition-all duration-300 ${collapsedClass}`}>
+              <div className={`bg-[#EFF4F8] w-full border-b border-[#D5E0E9] transition-all duration-300 ${collapsedClass}`}>
                 <button
                   onClick={toggleMobileCategory}
-                  className={`${CONTAINER} h-12 flex items-center justify-between px-4 text-[#16241F] text-base font-bold`}
+                  className={`${CONTAINER} h-12 flex items-center justify-between px-4 text-[#1D4568] text-base font-bold`}
                 >
                   <span className="flex items-center gap-2.5">
-                    <span className="w-7 h-7 rounded-full bg-[#16241F] text-[#B08946] flex items-center justify-center">
+                    <span className="w-7 h-7 rounded-full bg-[#1D4568] text-white flex items-center justify-center">
                       <FontAwesomeIcon icon={faTableCellsLarge} className="text-xs" />
                     </span>
                     {language === "BN" ? "সব ক্যাটাগরি" : "All Categories"}
                   </span>
                   <FontAwesomeIcon
                     icon={faChevronDown}
-                    className={`text-[#B08946] transition-transform duration-200 ${
+                    className={`text-[#1D4568] transition-transform duration-200 ${
                       mobileCategoryOpen ? "rotate-180" : ""
                     }`}
                   />
                 </button>
 
                 {mobileCategoryOpen && (
-                  <div className="bg-white shadow-lg border-t border-[#E4DDCE] max-h-[70vh] overflow-y-auto">
+                  <div className="bg-white shadow-lg border-t border-[#D5E0E9] max-h-[70vh] overflow-y-auto">
                     <div className={`${CONTAINER} p-4`}>
                       <div className="grid grid-cols-2 gap-x-4 gap-y-5">
                         {Object.entries(categoryItems.all).map(([category, items]) => (
                           <div key={category}>
-                            <div className="mb-2 pb-1.5 border-b border-[#B08946]/40 font-bold text-[#16241F] capitalize text-sm tracking-wide">
+                            <div className="mb-2 pb-1.5 border-b border-[#D5E0E9] font-bold text-black capitalize text-sm tracking-wide">
                               {category}
                             </div>
                             <div className="flex flex-col gap-1.5">
@@ -671,7 +672,7 @@ const Navbar = ({ onMenuClick }) => {
                                   key={subItem}
                                   to={getCategoryLink(category, subItem)}
                                   onClick={() => setMobileCategoryOpen(false)}
-                                  className="w-fit text-sm text-[#16241F]/65 transition-colors hover:text-[#B08946]"
+                                  className="w-fit text-sm text-black transition-colors hover:text-black"
                                 >
                                   {t(subItem)}
                                 </Link>

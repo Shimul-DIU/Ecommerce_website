@@ -40,7 +40,7 @@ export default function UserDashboardLayout() {
   }, []);
 
   return (
-    <div className="relative mx-auto mt-[33px] flex min-h-[calc(100vh-87px)] w-full max-w-none flex-col sm:mt-16 sm:flex-row md:mt-8">
+    <div className="relative mx-auto flex min-h-[calc(100vh-132px)] w-full max-w-none flex-col sm:flex-row md:min-h-[calc(100vh-144px)] lg:min-h-[calc(100vh-148px)]">
       {/* Sidebar Navigation */}
       <UserDashboardNavbar
         isExpanded={isExpanded}
@@ -56,7 +56,7 @@ export default function UserDashboardLayout() {
       )}
 
       {/* Main Content Area */}
-      <main className="min-w-0 flex-1 p-2 pb-20 sm:pb-2 md:mt-4 md:p-3 lg:p-4">
+      <main className="min-w-0 flex-1 p-2 pb-20 sm:pb-2 md:p-3 lg:p-4">
         {/* Dashboard Pages Render Here */}
         <Outlet
           context={{

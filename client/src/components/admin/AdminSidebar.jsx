@@ -49,7 +49,7 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 z-50 flex h-screen w-64 flex-col bg-[#16241F] shadow-2xl transition-transform duration-300 ${
+        className={`absolute top-0 left-0 z-50 flex h-screen w-64 flex-col bg-[#16241F] shadow-2xl transition-transform duration-300 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >

@@ -1,4 +1,4 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import ScrollToTop from "../components/common/ScrollToTop";
 import Sidebar from "../components/common/Sidebar";
 import Navbar from "../components/common/Navbar";
@@ -7,6 +7,8 @@ import { useState } from "react";
 
 const Userlayout = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const { pathname } = useLocation();
+  const isUserDashboard = pathname.startsWith("/userDashboard");
 
   const handleMenuOpen = () => {
     setIsOpen(true);
@@ -20,17 +22,24 @@ const Userlayout = () => {
     <div className="min-h-screen w-full overflow-x-clip">
       <ScrollToTop />
 
-      {/* Mobile Sidebar */}
       <Sidebar
         isOpen={isOpen}
         onClose={handleMenuClose}
       />
 
-      {/* Navbar */}
-      <Navbar onMenuClick={handleMenuOpen} />
+      <Navbar
+        onMenuClick={handleMenuOpen}
+        alwaysExpanded={isUserDashboard}
+      />
 
       {/* Main Content */}
-      <main className="w-full min-w-0 overflow-x-clip pt-24 pb-20 md:pt-32 md:pb-0">
+      <main
+        className={`w-full min-w-0 overflow-x-clip ${
+          isUserDashboard
+            ? "pt-[132px] pb-20 md:pt-[144px] md:pb-0 lg:pt-[148px]"
+            : "pt-24 pb-20 md:pt-32 md:pb-0"
+        }`}
+      >
         <Outlet />
       </main>
 
