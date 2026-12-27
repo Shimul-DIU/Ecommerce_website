@@ -26,7 +26,7 @@ body{
 }
 @media (min-width: 1281px) {
   .max-w-none {
-    width: 80%;
+    width: 83.333333%;
     margin-inline: auto;
   }
 }

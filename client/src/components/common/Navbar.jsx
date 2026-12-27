@@ -35,7 +35,7 @@ import {
 const ICON_ACTION = "text-lg sm:text-xl md:text-lg";
 const AVATAR_SIZE = "w-8 h-8 sm:w-10 sm:h-10";
 
-const CONTAINER = "w-full min-[1281px]:w-[80%] mx-auto";
+const CONTAINER = "w-full min-[1281px]:w-[83.333333%] mx-auto";
 
 /* ---------------- Count Badge ---------------- */
 const CountBadge = ({ count, color, textColor = "#fff" }) => {
