@@ -8,7 +8,7 @@ dotenv.config();
 // Validate JWT_SECRET
 if (!process.env.ACCESS_TOKEN_SECRET) {
   throw new Error(
-    'JWT_SECRET environment variable is required but not defined. Please add it to your .env file.'
+    'ACCESS_TOKEN_SECRET environment variable is required but not defined. Please add it to your Render environment or .env file.'
   );
 }
 
