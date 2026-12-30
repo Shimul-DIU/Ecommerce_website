@@ -25,7 +25,7 @@ const authMiddleware = (req, res, next) => {
     // Verify access token
     const decoded = jwt.verify(
       token,
-      process.env.JWT_ACCESS_SECRET
+      process.env.ACCESS_TOKEN_SECRET
     );
 
     // Store decoded user information

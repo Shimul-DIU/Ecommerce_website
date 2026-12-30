@@ -1,6 +1,5 @@
 import { NavLink } from "react-router-dom";
 import {
-  LogOut,
   LayoutDashboard,
   ShoppingBag,
   Heart,
@@ -9,8 +8,6 @@ import {
   Store,
   MessageCircle,
 } from "lucide-react";
-import { useContext } from "react";
-import { AuthContext } from "../../../context/AuthContext";
 import { useTranslation } from "../../../utils/translations";
 
 const navItems = [
@@ -24,7 +21,6 @@ const navItems = [
 
 const UserDashboardNavbar = ({ setIsExpanded }) => {
   const { t } = useTranslation();
-  const { logout } = useContext(AuthContext);
   const closeOnMobile = () => {
     if (setIsExpanded && window.innerWidth < 640) setIsExpanded(false);
   };
@@ -32,12 +28,6 @@ const UserDashboardNavbar = ({ setIsExpanded }) => {
   const handleItemClick = (e) => {
     e.stopPropagation();
     closeOnMobile();
-  };
-
-  const handleLogout = (e) => {
-    e.stopPropagation();
-    closeOnMobile();
-    if (typeof logout === "function") logout();
   };
 
   return (
@@ -79,7 +69,7 @@ const UserDashboardNavbar = ({ setIsExpanded }) => {
             );
           })}
 
-          <button
+          {/* <button
             type="button"
             onClick={handleLogout}
             title={t("Logout")}
@@ -87,7 +77,7 @@ const UserDashboardNavbar = ({ setIsExpanded }) => {
           >
             <LogOut size={20} strokeWidth={2} />
             <span className="text-[10px] font-semibold">{t("Logout")}</span>
-          </button>
+          </button> */}
         </div>
       </nav>
 
@@ -155,18 +145,6 @@ const UserDashboardNavbar = ({ setIsExpanded }) => {
               );
             })}
           </nav>
-        </div>
-
-        {/* Logout Section */}
-        <div className="relative z-10 w-full border-t border-white/10 pt-3">
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-300 transition-colors hover:bg-red-500/15 hover:text-red-200"
-          >
-            <LogOut size={20} strokeWidth={2} className="shrink-0" />
-            <span className="whitespace-nowrap">{t("Logout")}</span>
-          </button>
         </div>
       </aside>
     </>
