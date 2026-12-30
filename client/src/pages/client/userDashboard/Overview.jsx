@@ -57,7 +57,7 @@ const OverviewSkeleton = () => (
       <div className="h-8 w-48 rounded-md bg-[#E4DDCE]/70" />
     </div>
 
-    <div className="grid grid-cols-2 gap-3 2xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {[1, 2, 3, 4].map((i) => (
         <div key={i} className="h-28 rounded-2xl bg-[#E4DDCE]/50" />
       ))}
@@ -152,7 +152,7 @@ export default function Overview() {
       )}
 
       {/* ============ STAT CARDS ============ */}
-      <div className="grid grid-cols-2 gap-3 md:gap-4 2xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Link to="/userDashboard/user-orders" className="block">
           <StatCard
             label={t("Total Orders")}

@@ -85,7 +85,7 @@ const UserDashboardNavbar = ({ setIsExpanded }) => {
           2. DESKTOP SIDEBAR (>= sm screens)
          ========================================== */}
       <aside
-        className="sticky top-[132px] z-40 hidden h-[calc(100vh-132px)] w-64 shrink-0 flex-col justify-between overflow-hidden bg-[#16241F] p-4 text-[#FAF6EF] sm:flex md:top-[144px] md:h-[calc(100vh-144px)] lg:top-[148px] lg:h-[calc(100vh-148px)] md:pt-9"
+        className="sticky top-[108px] z-40 hidden h-[calc(100vh-108px)] w-64 shrink-0 flex-col justify-between overflow-hidden bg-[#16241F] p-4 text-[#FAF6EF] sm:flex md:top-[120px] md:h-[calc(100vh-120px)] lg:top-[124px] lg:h-[calc(100vh-124px)] md:pt-9"
       >
         {/* decorative circles */}
         <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#B08946]/10" />

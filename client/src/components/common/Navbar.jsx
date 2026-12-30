@@ -279,56 +279,60 @@ const Navbar = ({ onMenuClick, alwaysExpanded = false }) => {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 w-full shadow-lg">
       <div className="w-full">
-        {/* ================= TOP UTILITY BAR ================= */}
-        <div
-          className={`w-full bg-[#1D4568] text-white text-xs transition-all duration-300 ${collapsedClass}`}
-        >
-          <div className={`${CONTAINER} flex items-center justify-between py-1.5 px-2 sm:px-4 lg:px-6`}>
-            <div className="flex items-center gap-2 sm:gap-4">
-              <span className="hidden md:flex items-center gap-1.5 text-white">
-                <FontAwesomeIcon icon={faTruckFast} className="text-[11px]" />
-                <span className="font-medium">
-                  {language === "BN" ? "২০০০ টাকার উপরে ফ্রি ডেলিভারি" : "Free delivery over ৳2000"}
-                </span>
-              </span>
-              <span className="hidden md:block h-3 w-px bg-white/30" />
-              <div className="flex items-center gap-2">
-                <Link to="/help" className="hover:text-[#F2A4CB] transition-colors">{t("Help")}</Link>
-                <span className="text-white/50">|</span>
-                <Link to="/support" className="hover:text-[#F2A4CB] transition-colors">{t("Support")}</Link>
-                <span className="text-white/50">|</span>
-                <Link to="/contact" className="hover:text-[#F2A4CB] transition-colors">{t("Contact")}</Link>
+        {!alwaysExpanded && (
+          <>
+            {/* ================= TOP UTILITY BAR ================= */}
+            <div
+              className={`w-full bg-[#1D4568] text-white text-xs transition-all duration-300 ${collapsedClass}`}
+            >
+              <div className={`${CONTAINER} flex items-center justify-between py-1.5 px-2 sm:px-4 lg:px-6`}>
+                <div className="flex items-center gap-2 sm:gap-4">
+                  <span className="hidden md:flex items-center gap-1.5 text-white">
+                    <FontAwesomeIcon icon={faTruckFast} className="text-[11px]" />
+                    <span className="font-medium">
+                      {language === "BN" ? "২০০০ টাকার উপরে ফ্রি ডেলিভারি" : "Free delivery over ৳2000"}
+                    </span>
+                  </span>
+                  <span className="hidden md:block h-3 w-px bg-white/30" />
+                  <div className="flex items-center gap-2">
+                    <Link to="/help" className="hover:text-[#F2A4CB] transition-colors">{t("Help")}</Link>
+                    <span className="text-white/50">|</span>
+                    <Link to="/support" className="hover:text-[#F2A4CB] transition-colors">{t("Support")}</Link>
+                    <span className="text-white/50">|</span>
+                    <Link to="/contact" className="hover:text-[#F2A4CB] transition-colors">{t("Contact")}</Link>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 sm:gap-4">
+                  <div className="flex items-center gap-1.5 text-white hover:text-[#F2A4CB] transition-colors">
+                    <FontAwesomeIcon icon={faGlobe} className="text-white" />
+                    <select
+                      value={language}
+                      onChange={(e) => setLanguage(e.target.value)}
+                      className="bg-transparent outline-none cursor-pointer text-xs text-inherit"
+                    >
+                      <option value="EN" className="text-black">{t("English (EN)")}</option>
+                      <option value="BN" className="text-black">{t("বাংলা (BN)")}</option>
+                    </select>
+                  </div>
+
+                  {/* <div className="flex items-center gap-1.5 hover:text-[#B08946] transition-colors">
+                    <FontAwesomeIcon icon={faMoneyBillWave} className="text-[#B08946]" />
+                    <select
+                      value={currency}
+                      onChange={(e) => setCurrency(e.target.value)}
+                      className="bg-transparent outline-none cursor-pointer text-xs text-inherit"
+                    >
+                      <option value="BDT (৳)" className="text-black">BDT (৳)</option>
+                      <option value="USD ($)" className="text-black">USD ($)</option>
+                      <option value="EUR (€)" className="text-black">EUR (€)</option>
+                    </select>
+                  </div> */}
+                </div>
               </div>
             </div>
-
-            <div className="flex items-center gap-2 sm:gap-4">
-              <div className="flex items-center gap-1.5 text-white hover:text-[#F2A4CB] transition-colors">
-                <FontAwesomeIcon icon={faGlobe} className="text-white" />
-                <select
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                  className="bg-transparent outline-none cursor-pointer text-xs text-inherit"
-                >
-                  <option value="EN" className="text-black">{t("English (EN)")}</option>
-                  <option value="BN" className="text-black">{t("বাংলা (BN)")}</option>
-                </select>
-              </div>
-
-              {/* <div className="flex items-center gap-1.5 hover:text-[#B08946] transition-colors">
-                <FontAwesomeIcon icon={faMoneyBillWave} className="text-[#B08946]" />
-                <select
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value)}
-                  className="bg-transparent outline-none cursor-pointer text-xs text-inherit"
-                >
-                  <option value="BDT (৳)" className="text-black">BDT (৳)</option>
-                  <option value="USD ($)" className="text-black">USD ($)</option>
-                  <option value="EUR (€)" className="text-black">EUR (€)</option>
-                </select>
-              </div> */}
-            </div>
-          </div>
-        </div>
+          </>
+        )}
 
         {/* ================= MOBILE SEARCH ================= */}
         {searchOpen ? (

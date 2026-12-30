@@ -29,7 +29,7 @@ export default function LiveChat({ isAdmin = false }) {
   const [loadError, setLoadError] = useState("");
   const [loadingMessages, setLoadingMessages] = useState(false);
   const selectedUserIdRef = useRef(selectedUserId);
-  const messagesEndRef = useRef(null);
+  const messagesContainerRef = useRef(null);
   const socketRef = useRef(null);
   const hasToken = Boolean(
     isAdmin ? getAdminAccessToken() : getAccessToken()
@@ -211,7 +211,13 @@ export default function LiveChat({ isAdmin = false }) {
   }, [isAdmin, selectedUserId]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    const messagesContainer = messagesContainerRef.current;
+    if (messagesContainer) {
+      messagesContainer.scrollTo({
+        top: messagesContainer.scrollHeight,
+        behavior: "smooth",
+      });
+    }
   }, [messages]);
 
   const sendMessage = (event) => {
@@ -318,7 +324,10 @@ export default function LiveChat({ isAdmin = false }) {
         )}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex-1 space-y-3 overflow-y-auto bg-[#FCFBF8] p-4 sm:p-6">
+          <div
+            ref={messagesContainerRef}
+            className="flex-1 space-y-3 overflow-y-auto bg-[#FCFBF8] p-4 sm:p-6"
+          >
             {isAdmin && !selectedUserId ? (
               <div className="flex h-full flex-col items-center justify-center text-center text-[#16241F]/50">
                 <MessageCircle size={36} className="mb-3 text-[#B08946]" />
@@ -375,7 +384,6 @@ export default function LiveChat({ isAdmin = false }) {
                 </p>
               </div>
             )}
-            <div ref={messagesEndRef} />
           </div>
 
           {(connectionError ||

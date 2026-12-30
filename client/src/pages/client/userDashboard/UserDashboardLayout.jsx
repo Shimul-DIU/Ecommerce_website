@@ -1,9 +1,13 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { Link, Outlet } from "react-router-dom";
 import UserDashboardNavbar from "../../../components/client/userDashboard/userDashboardNavbar";
-import { Outlet } from "react-router-dom";
+import { LanguageContext } from "../../../context/LanguageContext";
 import axiosInstance from "../../../utils/axiosInstance";
+import { useTranslation } from "../../../utils/translations";
 
 export default function UserDashboardLayout() {
+  const { language, setLanguage } = useContext(LanguageContext);
+  const { t } = useTranslation();
   const [profile, setProfile] = useState(null);
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState("");
@@ -40,7 +44,7 @@ export default function UserDashboardLayout() {
   }, []);
 
   return (
-    <div className="relative mx-auto flex min-h-[calc(100vh-132px)] w-full max-w-none flex-col sm:flex-row md:min-h-[calc(100vh-144px)] lg:min-h-[calc(100vh-148px)]">
+    <div className="relative mx-auto flex min-h-[calc(100vh-108px)] w-full max-w-none flex-col sm:flex-row md:min-h-[calc(100vh-120px)] lg:min-h-[calc(100vh-124px)]">
       {/* Sidebar Navigation */}
       <UserDashboardNavbar
         isExpanded={isExpanded}
@@ -57,6 +61,35 @@ export default function UserDashboardLayout() {
 
       {/* Main Content Area */}
       <main className="min-w-0 flex-1 p-2 pb-20 sm:pb-2 md:p-3 lg:p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg bg-[#1D4568] px-3 py-2 text-xs text-white sm:px-4">
+          <span className="hidden items-center gap-1.5 font-medium md:flex">
+            {t("Free delivery over ৳2000")}
+          </span>
+          <nav aria-label="Support links" className="flex items-center gap-2">
+            <Link to="/help" className="transition-colors hover:text-[#F2A4CB]">
+              {t("Help")}
+            </Link>
+            <span className="text-white/50">|</span>
+            <Link to="/support" className="transition-colors hover:text-[#F2A4CB]">
+              {t("Support")}
+            </Link>
+            <span className="text-white/50">|</span>
+            <Link to="/contact" className="transition-colors hover:text-[#F2A4CB]">
+              {t("Contact")}
+            </Link>
+          </nav>
+          <label className="flex items-center gap-1.5">
+            <span className="sr-only">Language</span>
+            <select
+              value={language}
+              onChange={(event) => setLanguage(event.target.value)}
+              className="cursor-pointer bg-transparent text-xs text-white outline-none"
+            >
+              <option value="EN" className="text-black">{t("English (EN)")}</option>
+              <option value="BN" className="text-black">{t("বাংলা (BN)")}</option>
+            </select>
+          </label>
+        </div>
         {/* Dashboard Pages Render Here */}
         <Outlet
           context={{

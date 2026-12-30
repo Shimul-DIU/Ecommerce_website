@@ -36,7 +36,7 @@ const Userlayout = () => {
       <main
         className={`w-full min-w-0 overflow-x-clip ${
           isUserDashboard
-            ? "pt-[132px] pb-20 md:pt-[144px] md:pb-0 lg:pt-[148px]"
+            ? "pt-[108px] pb-20 md:pt-[120px] md:pb-0 lg:pt-[124px]"
             : "pt-24 pb-20 md:pt-32 md:pb-0"
         }`}
       >
