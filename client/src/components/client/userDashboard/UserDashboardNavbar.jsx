@@ -7,6 +7,7 @@ import {
   MapPin,
   Package,
   Store,
+  MessageCircle,
 } from "lucide-react";
 import { useContext } from "react";
 import { AuthContext } from "../../../context/AuthContext";
@@ -18,6 +19,7 @@ const navItems = [
   { to: "/userDashboard/cart", icon: ShoppingBag, label: "Cart" },
   { to: "/userDashboard/wishlist", icon: Heart, label: "Wishlist" },
   { to: "/userDashboard/user-addresses", icon: MapPin, label: "Addresses" },
+  { to: "/userDashboard/live-chat", icon: MessageCircle, label: "Live Support" },
 ];
 
 const UserDashboardNavbar = ({ setIsExpanded }) => {

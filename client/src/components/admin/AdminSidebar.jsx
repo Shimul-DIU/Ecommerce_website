@@ -11,6 +11,7 @@ import {
   faArrowUpRightFromSquare,
   faTicket,
   faImages,
+  faComments,
 } from "@fortawesome/free-solid-svg-icons";
 import { NavLink, Link } from "react-router-dom";
 
@@ -27,6 +28,7 @@ export default function AdminSidebar({ sidebarOpen, setSidebarOpen }) {
         { name: "Orders", icon: faCartShopping, path: "/admin/orders" },
         { name: "Customers", icon: faUsers, path: "/admin/customers" },
         { name: "Reviews", icon: faComment, path: "/admin/reviews" },
+        { name: "Live Chat", icon: faComments, path: "/admin/support" },
         { name: "Coupons", icon: faTicket, path: "/admin/coupons" },
         { name: "Banners", icon: faImages, path: "/admin/banners" },
       ],

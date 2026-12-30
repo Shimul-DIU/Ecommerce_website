@@ -1,4 +1,5 @@
 import { createBrowserRouter } from "react-router-dom"
+import { createElement } from "react";
 import Userlayout from "../layout/Userlayout";
 import Login from "../auth/Login";
 import Register from "../auth/Register";
@@ -45,6 +46,11 @@ import HelpPage from "../components/common/Help.jsx";
 import ProductDetails from "../pages/client/ProductDetails.jsx";
 import Coupons from "../pages/admin/Coupons.jsx";
 import Banners from "../pages/admin/Banners.jsx";
+import LiveChat from "../components/chat/LiveChat.jsx";
+
+function AdminLiveChat() {
+  return createElement(LiveChat, { isAdmin: true });
+}
 
 const Router = createBrowserRouter([
   {
@@ -87,7 +93,8 @@ const Router = createBrowserRouter([
               { path: 'cart', Component: CartPage },
               { path: 'wishlist', Component: Wishlist },
               { path: 'user-addresses', Component: Addresses },
-              { path: 'user-profile', Component: UserProfile }
+              { path: 'user-profile', Component: UserProfile },
+              { path: "live-chat", Component: LiveChat }
             ]
           },
 
@@ -122,6 +129,7 @@ const Router = createBrowserRouter([
           { path: "orders", Component: Orders },
           { path: "customers", Component: Customers },
           { path: "reviews", Component: Reviews },
+          { path: "support", Component: AdminLiveChat },
           { path: "coupons", Component: Coupons },
           { path: "banners", Component: Banners },
           { path: "setting", Component: Setting },

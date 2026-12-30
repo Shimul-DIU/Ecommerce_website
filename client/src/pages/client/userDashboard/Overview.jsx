@@ -7,6 +7,7 @@ import {
   ArrowRight,
   CalendarDays,
   ShoppingBag,
+  MessageCircle,
 } from "lucide-react";
 import axiosInstance from "../../../utils/axiosInstance";
 import formatOrderDate from "../../../utils/formatOrderDate";
@@ -178,6 +179,26 @@ export default function Overview() {
           Icon={Package}
         />
       </div>
+
+      <Link
+        to="/userDashboard/live-chat"
+        className="flex items-center justify-between gap-4 rounded-2xl border border-[#B08946]/30 bg-[#16241F] p-5 text-[#FAF6EF] shadow-sm transition hover:border-[#B08946] hover:shadow-md"
+      >
+        <span className="flex items-center gap-3">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#B08946] text-[#16241F]">
+            <MessageCircle className="h-5 w-5" />
+          </span>
+          <span>
+            <span className="block font-bold">Need help? Chat with us</span>
+            <span className="mt-0.5 block text-sm text-[#FAF6EF]/60">
+              Talk to our support team live
+            </span>
+          </span>
+        </span>
+        <span className="shrink-0 rounded-full bg-[#B08946] px-4 py-2 text-sm font-bold text-[#16241F]">
+          Start chat
+        </span>
+      </Link>
 
       {/* ============ RECENT ORDERS ============ */}
       <div>

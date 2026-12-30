@@ -32,9 +32,67 @@ import {
   getAdminBanners,
   updateBanner,
 } from '../controller/bannerController.js';
+import mongoose from 'mongoose';
+import ChatMessage from '../model/chatMessage.js';
 
 const adminRouter = express.Router();
 const adminAuth = passport.authenticate('admin-jwt', { session: false });
+
+adminRouter.get('/support/conversations', adminAuth, async (req, res) => {
+  try {
+    const conversations = await ChatMessage.aggregate([
+      { $sort: { createdAt: -1 } },
+      {
+        $group: {
+          _id: '$userId',
+          lastMessage: { $first: '$$ROOT' },
+        },
+      },
+      {
+        $lookup: {
+          from: 'users',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'customer',
+        },
+      },
+      { $unwind: '$customer' },
+      {
+        $project: {
+          userId: '$_id',
+          name: '$customer.fullname',
+          email: '$customer.email',
+          lastMessage: {
+            text: '$lastMessage.text',
+            senderRole: '$lastMessage.senderRole',
+            createdAt: '$lastMessage.createdAt',
+          },
+        },
+      },
+      { $sort: { 'lastMessage.createdAt': -1 } },
+    ]);
+    return res.json({ conversations });
+  } catch (error) {
+    console.error('Load support conversations error:', error);
+    return res.status(500).json({ message: 'Could not load support conversations.' });
+  }
+});
+
+adminRouter.get('/support/conversations/:userId/messages', adminAuth, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.userId)) {
+      return res.status(400).json({ message: 'Invalid customer ID.' });
+    }
+    const messages = await ChatMessage.find({ userId: req.params.userId })
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+    return res.json({ messages: messages.reverse() });
+  } catch (error) {
+    console.error('Load support conversation error:', error);
+    return res.status(500).json({ message: 'Could not load this conversation.' });
+  }
+});
 
 const uploadProductImage = (req, res, next) => {
   upload.single("image")(req, res, (error) => {
