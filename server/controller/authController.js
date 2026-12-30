@@ -23,9 +23,19 @@ const getRefreshCookieOptions = (req) => {
     httpOnly: true,
     secure: isSecure,
     sameSite: isSecure ? "none" : "lax",
+    // The Firebase frontend and Render API are cross-site.
+    partitioned: isSecure,
 
     path: "/",
   };
+};
+
+const clearRefreshCookie = (res, req) => {
+  const options = getRefreshCookieOptions(req);
+  res.clearCookie("refreshToken", { ...options, partitioned: false });
+  if (options.partitioned) {
+    res.clearCookie("refreshToken", options);
+  }
 };
 
 // =====================================================
@@ -205,6 +215,7 @@ const loginUser = async (req, res) => {
     // COOKIE
     // -----------------------------------------------
 
+    clearRefreshCookie(res, req);
     res.cookie(
       "refreshToken",
       refreshToken,
@@ -284,7 +295,7 @@ const refreshAccessToken = async (req, res) => {
     const user = await Users.findById(decoded.id);
 
     if (!user || user.isBlocked) {
-      res.clearCookie("refreshToken", getRefreshCookieOptions(req));
+      clearRefreshCookie(res, req);
       return res.status(401).json({
         message: "User not found or account is blocked",
       });
@@ -332,10 +343,7 @@ const refreshAccessToken = async (req, res) => {
 const logout = async (req, res) => {
   try {
 
-    res.clearCookie(
-      "refreshToken",
-      getRefreshCookieOptions(req)
-    );
+    clearRefreshCookie(res, req);
 
     return res.status(200).json({
       message: "Logout successful",
@@ -560,6 +568,7 @@ const SocialLogin = async (req, res) => {
     // COOKIE
     // -----------------------------------------------
 
+    clearRefreshCookie(res, req);
     res.cookie(
       "refreshToken",
       refreshToken,
